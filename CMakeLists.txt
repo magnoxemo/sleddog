@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.26)
-project(sleddog)
+project(sleddog VERSION 0.0.1 LANGUAGES CXX)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}")
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 set(CMAKE_CXX_COMPILER mpicxx)
 
 find_package(MPI REQUIRED)
@@ -20,3 +20,4 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 add_subdirectory(src)
+#add_subdirectory(contrib/pugixml)
