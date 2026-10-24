@@ -7,9 +7,6 @@
 #include "ExodusReader.h"
 
 
-#include "libmesh/mesh.h"
-#include "libmesh/exodusII_io.h"
-#include "libmesh/equation_systems.h"
 #include "libmesh/elem.h"
 
 int main(int argc, char** argv) {
