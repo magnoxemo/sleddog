@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -28,4 +28,4 @@ jobs:
           mkdir build
           cd build
           EIGEN3_ROOT=/opt/libmesh/include cmake ..
-          make -j 8
+          make -j 2

@@ -12,7 +12,7 @@
 int main(int argc, char** argv) {
 
 
-    const std::filesystem::path mesh_file = std::filesystem::current_path()/std::filesystem::path("../test_files/openmc_out.e");
+    const std::filesystem::path mesh_file = std::filesystem::current_path()/"../test_files/openmc_out.e";
 
     libMesh::LibMeshInit init(argc, argv);
     const libMesh::Parallel::Communicator& comm =  init.comm();
