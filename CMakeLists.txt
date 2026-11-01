@@ -17,6 +17,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
 endif()
 
-add_subdirectory(src)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON) # pugixml static lib goes into shared libdog
 add_subdirectory(contrib/pugixml)
+add_subdirectory(src)
 add_subdirectory(examples)
