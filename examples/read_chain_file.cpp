@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
 
     // lamda functions are cool
     const auto print_reactions =[](const sleddog::Nuclide & nuclide) {
-        std::cout<< "\n\nisotope name : "<< nuclide.name<<std::endl;
+        std::cout<< "\nisotope name : "<< nuclide.name<<std::endl;
         std::cout<< "Number of possible reactions: " << nuclide.reactions.size()<< std::endl;
         std::cout<< " possible reactions : \n";
         for (const auto& reaction : nuclide.reactions) {
@@ -31,4 +31,9 @@ int main(int argc, char* argv[]) {
     // now let's do the same thing for b11
     const auto b11_isotope = chain_file.nuclide("B11");
     print_reactions(b11_isotope);
+
+    // okay now let's see if we can build the tree from the hash map or not
+
+    const auto we_should_get_b10_isotope = chain_file.nuclide(chain_file.nuclide("B11").reactions[0].target);
+    print_reactions(we_should_get_b10_isotope);
 }
