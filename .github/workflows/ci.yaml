@@ -1,0 +1,31 @@
+name: mad_dog
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: idaholab/moose-dev
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Build
+        shell: bash
+        run: |
+          source /environment
+          export PATH="/opt/libmesh/bin:$PATH"
+          # echo $PATH
+          mkdir build
+          cd build
+          EIGEN3_ROOT=/opt/libmesh/include cmake ..
+          make -j 2
