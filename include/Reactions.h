@@ -1,29 +1,29 @@
 #ifndef SLEDDOG_REACTIONS_H
 #define SLEDDOG_REACTIONS_H
 
-
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace sleddog {
-
     struct Reaction {
-        Reaction(std::string type, std::string target,
-                double Q_value, double branching_ratio) : type(type),
-        target(target), Q(Q_value), branching_ratio(branching_ratio) {}
+        std::string type;
+        std::string target;
+        double Q = 0.0;
+    };
 
-        const std::string type;
-        const std::string target;
-        const double Q;
-        const double branching_ratio;
+    // Edge in the depletion graph: a radioactive decay mode.
+    struct Decay {
+        std::string type;
+        std::string target;
+        std::optional<double> branching_ratio; // absent if not given in the chain file
     };
 
     struct Nuclide {
-        Nuclide(unsigned int mass_number):
-        mass_number(mass_number) {}
-
-        const unsigned int mass_number;
-        std::vector<Reaction> reactions = std::vector<Reaction>();
+        std::string name;
+        std::optional<double> half_life;
+        std::vector<Decay> decays;
+        std::vector<Reaction> reactions;
     };
 }
 #endif
