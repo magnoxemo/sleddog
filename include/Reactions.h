@@ -2,17 +2,21 @@
 #define SLEDDOG_REACTIONS_H
 
 
+#include <string>
+#include <vector>
+
 namespace sleddog {
 
     struct Reaction {
         Reaction(std::string type, std::string target,
-                double Q, double branching_ratio) : type(type),
-        target(target), branching_ratio(branching_ratio) {}
+                double Q_value, double branching_ratio) : type(type),
+        target(target), Q(Q_value), branching_ratio(branching_ratio) {}
+
         const std::string type;
-        const std::string name;
+        const std::string target;
         const double Q;
         const double branching_ratio;
-    }
+    };
 
     struct Nuclide {
         Nuclide(unsigned int mass_number):

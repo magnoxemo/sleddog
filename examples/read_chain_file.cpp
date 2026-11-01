@@ -4,6 +4,8 @@
 
 #include "pugixml.hpp"
 
+#include "Reactions.h"
+
 
 int main(int argc, char* argv[]) {
 
