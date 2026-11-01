@@ -7,4 +7,5 @@ add_library(libdog SHARED ${dog_source})
 target_link_libraries(libdog
         PUBLIC MPI::MPI_CXX
         ${LIBMESH_LINK_FLAGS}
+        pugixml::pugixml
 )
