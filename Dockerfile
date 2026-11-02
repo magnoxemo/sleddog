@@ -5,7 +5,7 @@ FROM idaholab/moose:latest
 # right now sleddog is private and only Me, Micah and Yue can
 # access it. I will update that in the future
 
-ENV SLEDDOG_KENNEL="git@github.com:magnoxemo/sleddog.git"
+ENV SLEDDOG_KENNEL="https://github.com/magnoxemo/sleddog.git"
 
 
 RUN git clone --recursive ${SLEDDOG_KENNEL} dog_house/sleddog
