@@ -12,7 +12,6 @@ RUN git clone --recursive ${SLEDDOG_KENNEL} dog_house/sleddog
 
 WORKDIR dog_house/sleddog/build
 
-RUN cd dog_house/sleddog/build && \
-    export PATH="/opt/libmesh/install/bin:$PATH" && \
+RUN export PATH="/opt/libmesh/install/bin:$PATH" && \
     EIGEN3_ROOT="/opt/libmesh/include" cmake .. && \
     make -j ${nproc}
