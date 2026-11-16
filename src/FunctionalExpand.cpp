@@ -4,11 +4,11 @@
 
 namespace sleddog {
     // ------------------- JankTensor-------------------------
-    unsigned int JankTensor::idx(unsigned int i, unsigned int j, unsigned k) {
+    unsigned int JankTensor::idx(unsigned int i, unsigned int j, unsigned k) const {
         assert(("Access is out of bounds", i < this->ni_ && j < this->nj_ && k < this->nk_ ));
         return i*this->nj_*this->nk_ + j*this->nk_ + k;
     }
-    double JankTensor::get(unsigned int i, unsigned int j, unsigned int k) {
+    double JankTensor::get(unsigned int i, unsigned int j, unsigned int k) const {
         return this->data_[this->idx(i,j,k)];
     }
     void JankTensor::set(unsigned int i, unsigned int j, unsigned int k, double val) {
@@ -17,10 +17,10 @@ namespace sleddog {
     //------------------- Base FuncExpandBasis --------------------------
     //
     //! Integrates: \int_\Gamma \psi_a(x) \psi_b(x) \psi_c(x) dx 
-    JankTensor FuncExpandBasis::triple_prod_int(const FuncExpandBasis& basis_b, const FuncExpandBasis& basis_c) {
+    JankTensor FuncExpandBasis::triple_prod_int(const FuncExpandBasis& basis_b, const FuncExpandBasis& basis_c) const {
         assert(
                 ("Dimension mismatch", 
-                 this->dimension() == basis_b->dimension() && this->dimension() == basis_c->dimension()
+                 this->dimension() == basis_b.dimension() && this->dimension() == basis_c.dimension()
         ));
         unsigned int ni = this->n_dofs();
         unsigned int nj = this->n_dofs();
@@ -36,12 +36,12 @@ namespace sleddog {
         double multiplier = dx / 2;
         for (unsigned int point_idx; point_idx < N_POINTS; point_idx++) {
             if (point_idx == 1)
-                mulitplier = dx;
+                multiplier = dx;
             else if (point_idx == N_POINTS -1)
                 multiplier = dx /2;
-            eval_a = this->evalaute_bases(x);
-            eval_b = basis_b->evaluate_bases(x);
-            eval_c = basis_c->evaluate_bases(x);
+            eval_a = this->evaluate_bases(x);
+            eval_b = basis_b.evaluate_bases(x);
+            eval_c = basis_c.evaluate_bases(x);
             for (int i = 0; i < ni; i++) 
                 for (int j = 0; j < nj; j++)
                     for (int k = 0; k < nk; k++) 
@@ -52,7 +52,7 @@ namespace sleddog {
     }
 
 
-    Eigen::VectorXd LegendreBasis::evaluate_bases(double xi) {
+    Eigen::VectorXd LegendreBasis::evaluate_bases(double xi) const {
         //boot straps P_0, P_1
         Eigen::VectorXd bases = Eigen::VectorXd::Zero(this->order_ + 1);
         bases[0] = 1.0;
@@ -67,5 +67,10 @@ namespace sleddog {
                     ) / (order_n + 1);
         }
         return bases;
+    }
+
+    Eigen::VectorXd TransformBasis::evaluate_bases(double x) const {
+        double xi = (x + this->offset_) * this->multiplier_;
+        return this->base_basis_.evaluate_bases(xi);
     }
 }
