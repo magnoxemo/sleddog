@@ -12,16 +12,31 @@ namespace sleddog {
         Z,
         T
     };
+
+    class JankTensor {
+    private:
+        Eigen::VectorXd data_;
+        unsigned int ni_;
+        unsigned int nj_;
+        unsigned int nk_;
+        unsigned int idx(unsigned int, unsigned int, unsigned int);
+    public:
+        explicit JankTensor(unsigned int ni, unsigned int nj, unsigned int nk) :
+            ni_(ni), nj_(nj), nk_(nk), data_(Eigen::VectorXd::Zero(ni*nj*nk)) {}
+        double get(unsigned int, unsigned int, unsigned int);
+        void set(unsigned int, unsigned int, unsigned int, double);
+    };
     
     class FuncExpandBasis {
     public:
         virtual ~FuncExpandBasis() = default;
         virtual bool allowed_dimension(Dimension) = 0;
-        virtual double triple_prod_int(const FuncExpandBasis&, const FuncExpandBasis&, unsigned int, unsigned int, unsigned int) = 0;
+        virtual JankTensor triple_prod_int(const FuncExpandBasis&, const FuncExpandBasis&) = 0;
         virtual Eigen::VectorXd evaluate_bases(double) = 0;
         virtual Dimension dimension() = 0;
         virtual std::tuple<double, double> basis_limits() = 0;
         double evaluate(double);
+        virtual unsigned int n_dofs() = 0;
     };
 
     class LegendreBasis: public FuncExpandBasis {
@@ -30,14 +45,21 @@ namespace sleddog {
         unsigned int order_;
         Eigen::VectorXd coefficients_;
     public:
+        explicit LegendreBasis(Dimension dim, unsigned int order):
+            dim_(dim),
+            order_(order),
+            coefficients_(Eigen::VectorXd::Zero(order + 1)) {}
+
         Eigen::VectorXd evaluate_bases(double) override;
+        
         Dimension dimension() override { 
             return this-> dim_;
         }
+        
         std::tuple<double, double> basis_limits() override {
             return std::tuple<double, double>(-1.0, 1.0);
         }
-        double triple_prod_int(const FuncExpandBasis&, const FuncExpandBasis&, unsigned int, unsigned int, unsigned int) override;
+        
         bool allowed_dimension(Dimension dim) override {
             switch(dim) {
                 case X:
@@ -49,11 +71,9 @@ namespace sleddog {
                     return false;
             }
         }
-        explicit LegendreBasis(Dimension dim, unsigned int order):
-            dim_(dim),
-            order_(order),
-            coefficients_(Eigen::VectorXd::Zero(order + 1)) {}
-
+        unsigned int n_dofs() {
+            return this->order_ + 1;
+        }
     };
 }
 #endif
