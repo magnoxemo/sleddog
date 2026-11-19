@@ -18,10 +18,6 @@ namespace sleddog {
     //
     //! Integrates: \int_\Gamma \psi_a(x) \psi_b(x) \psi_c(x) dx 
     JankTensor FuncExpandBasis::triple_prod_int(const FuncExpandBasis& basis_b, const FuncExpandBasis& basis_c) const {
-        assert(
-                ("Dimension mismatch", 
-                 this->dimension() == basis_b.dimension() && this->dimension() == basis_c.dimension()
-        ));
         unsigned int ni = this->n_dofs();
         unsigned int nj = this->n_dofs();
         unsigned int nk = this->n_dofs();

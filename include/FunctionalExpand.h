@@ -31,30 +31,20 @@ namespace sleddog {
     class FuncExpandBasis {
     public:
         virtual ~FuncExpandBasis() = default;
-        virtual bool allowed_dimension(Dimension) const = 0;
         virtual JankTensor triple_prod_int(const FuncExpandBasis&, const FuncExpandBasis&) const = 0;
         virtual Eigen::VectorXd evaluate_bases(double) const = 0;
-        virtual Dimension dimension() const = 0;
         virtual std::tuple<double, double> basis_limits() const = 0;
         double evaluate(double);
         virtual unsigned int n_dofs() const = 0;
     };
 
     class LibMeshBasis: public FuncExpandBasis {
-        private:
-            libMesh::Elem& elem_;
-        public:
-            explicit LibMeshBasis(libMesh::Elem& elem):
-                elem_(elem) {}
- 
-            bool allowed_dimension(Dimension) const override {
-                return true;
-            }
+    private:
+        libMesh::Elem& elem_;
+    public:
+        explicit LibMeshBasis(libMesh::Elem& elem):
+            elem_(elem) {}
 
-            Dimension dimension() const override { // probably just delete this whole system.
-                return X;
-            }
-            
     };
 }
 #endif
