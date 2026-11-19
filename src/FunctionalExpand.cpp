@@ -2,6 +2,12 @@
 #include <Eigen/Dense>
 #include <tuple>
 
+#include <libmesh/libmesh.h>
+#include <libmesh/elem.h>
+#include <libmesh/fe.h>
+#include <libmesh/fe_type.h>
+#include <libmesh/point.h>
+
 namespace sleddog {
     // ------------------- JankTensor-------------------------
     unsigned int JankTensor::idx(unsigned int i, unsigned int j, unsigned k) const {
@@ -27,7 +33,7 @@ namespace sleddog {
         double dx = (std::get<1>(basis_limits) - std::get<0>(basis_limits)) / N_POINTS;
         double x = std::get<0>(basis_limits);
 
-        Eigen::VectorXd eval_a, eval_b, eval_c;
+        std::vector<double> eval_a, eval_b, eval_c;
         // Trapezoidal integration
         double multiplier = dx / 2;
         for (unsigned int point_idx; point_idx < N_POINTS; point_idx++) {
@@ -45,6 +51,21 @@ namespace sleddog {
             x += dx;
         }
         return ret;
+    }
+
+    std::vector<double> LibMeshLegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
+        libMesh::FEType fe_type(libMesh::THIRD, libMesh::LEGENDRE);
+        const unsigned int dim = this->elem_.dim();
+        std::unique_ptr<libMesh::FEBase> fe = libMesh::FEBase::build(dim, fe_type);
+        libMesh::Point xi = libMesh::FEMap::inverse_map(dim, &this->elem_, phys_x);
+        std::vector<libMesh::Point> pts = {xi};
+        fe->reinit(&this->elem_, &pts);
+        const auto &phi = fe->get_phi();
+        std::vector<double> vals(phi.size());
+        for (unsigned int i = 0; i < phi.size(); i++)
+            vals[i] = phi[i][0];
+        return vals;
+
     }
 
 }
