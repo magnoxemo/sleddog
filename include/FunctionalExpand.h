@@ -3,6 +3,7 @@
 
 #include <Eigen/Dense>
 #include <tuple>
+#include <libmesh/elem.h>
 
 namespace sleddog {
     enum Dimension
@@ -91,6 +92,23 @@ namespace sleddog {
             this->multiplier_ = (max - min) / (std::get<1>(lims) - std::get<0>(lims)); 
         }
         Eigen::VectorXd evaluate_bases(double) const override;
+    };
+
+    class LibMeshBasis: public FuncExpandBasis {
+        private:
+            libMesh::Elem& elem_;
+        public:
+            explicit LibMeshBasis(libMesh::Elem& elem):
+                elem_(elem) {}
+ 
+            bool allowed_dimension(Dimension) const override {
+                return true;
+            }
+
+            Dimension dimension() const override { // probably just delete this whole system.
+                return X;
+            }
+            
     };
 }
 #endif
