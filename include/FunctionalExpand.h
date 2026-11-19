@@ -40,60 +40,6 @@ namespace sleddog {
         virtual unsigned int n_dofs() const = 0;
     };
 
-    class LegendreBasis: public FuncExpandBasis {
-    private:
-        Dimension dim_;
-        unsigned int order_;
-        Eigen::VectorXd coefficients_;
-    public:
-        explicit LegendreBasis(Dimension dim, unsigned int order):
-            dim_(dim),
-            order_(order),
-            coefficients_(Eigen::VectorXd::Zero(order + 1)) {}
-
-        Eigen::VectorXd evaluate_bases(double) const override;
-        
-        Dimension dimension() const override { 
-            return this-> dim_;
-        }
-        
-        std::tuple<double, double> basis_limits() const override {
-            return std::tuple<double, double>(-1.0, 1.0);
-        }
-        
-        bool allowed_dimension(Dimension dim) const override {
-            switch(dim) {
-                case X:
-                case Y:
-                case Z:
-                case T:
-                    return true;
-                default:
-                    return false;
-            }
-        }
-        unsigned int n_dofs() {
-            return this->order_ + 1;
-        }
-    };
-    class TransformBasis: public FuncExpandBasis {
-    private:
-        FuncExpandBasis& base_basis_;
-        std::tuple<double, double> stretch_lims_;
-        double offset_;
-        double multiplier_;
-    public:
-        explicit TransformBasis(FuncExpandBasis& base_basis, double min, double max) :
-            base_basis_(base_basis),
-            stretch_lims_(std::tuple<double, double>(min, max))
-        {
-            std::tuple<double, double> lims = this->base_basis_.basis_limits();
-            this->offset_ = std::get<0>(lims) - min;
-            this->multiplier_ = (max - min) / (std::get<1>(lims) - std::get<0>(lims)); 
-        }
-        Eigen::VectorXd evaluate_bases(double) const override;
-    };
-
     class LibMeshBasis: public FuncExpandBasis {
         private:
             libMesh::Elem& elem_;

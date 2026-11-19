@@ -51,26 +51,4 @@ namespace sleddog {
         return ret;
     }
 
-
-    Eigen::VectorXd LegendreBasis::evaluate_bases(double xi) const {
-        //boot straps P_0, P_1
-        Eigen::VectorXd bases = Eigen::VectorXd::Zero(this->order_ + 1);
-        bases[0] = 1.0;
-        if (this->order_ == 0)
-            return bases;
-        bases[1] = xi;
-        for (unsigned int order_n = 1; order_n < this->order_; order_n++) {
-            // using Bonnet's recursion formula (from Wikipedia)
-            bases[order_n + 1] = (
-                    (2*order_n + 1)*xi*bases[order_n] 
-                    - order_n*bases[order_n - 1]
-                    ) / (order_n + 1);
-        }
-        return bases;
-    }
-
-    Eigen::VectorXd TransformBasis::evaluate_bases(double x) const {
-        double xi = (x + this->offset_) * this->multiplier_;
-        return this->base_basis_.evaluate_bases(xi);
-    }
 }
