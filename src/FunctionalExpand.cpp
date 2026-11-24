@@ -53,7 +53,8 @@ namespace sleddog {
         return ret;
     }
 
-    std::vector<double> LibMeshLegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
+    std::vector<double>
+    LibMeshLegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
         libMesh::FEType fe_type(libMesh::THIRD, libMesh::LEGENDRE);
         const unsigned int dim = this->elem_.dim();
         std::unique_ptr<libMesh::FEBase> fe = libMesh::FEBase::build(dim, fe_type);

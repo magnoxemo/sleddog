@@ -1,11 +1,13 @@
 #ifndef SLEDDOG_FUNCEXPAND_H
 #define SLEDDOG_FUNCEXPAND_H
 
+#include <numeric>
 #include <Eigen/Dense>
 #include <tuple>
 #include <libmesh/elem.h>
 #include <libmesh/point.h>
 #include <vector>
+#include <numeric>
 
 namespace sleddog {
     enum Dimension
@@ -38,7 +40,14 @@ namespace sleddog {
         virtual JankTensor triple_prod_int(const FuncExpandBasis&, const FuncExpandBasis&) const = 0;
         virtual std::vector<double> evaluate_bases(libMesh::Point) const = 0;
         virtual std::tuple<double, double> basis_limits() const = 0;
-        virtual double evaluate(libMesh::Point) const = 0;
+        virtual double evaluate(const libMesh::Point& point,
+                                const std::vector<double>&  expansoin_coefficients) const {
+
+            const auto modal_values = evaluate_bases(point);
+            const auto result = std::inner_product(modal_values.begin(),
+                modal_values.end(), expansoin_coefficients.begin(), 0);
+            return  result;
+        }
         virtual unsigned int n_dofs() const = 0;
     };
 
@@ -50,8 +59,9 @@ namespace sleddog {
             elem_(elem) {}
         ~LibMeshLegendreBasis() = default;
         std::vector<double> evaluate_bases(libMesh::Point) const override;
-        double evaluate(libMesh::Point) const override;
-        std::tuple<double, double> basis_limits() const override;
+        std::tuple<double, double> basis_limits() const override {
+            return {-1,1};
+        }
 
     };
 }
