@@ -37,12 +37,12 @@ public:
   virtual std::tuple<double, double> basis_limits() const = 0;
   virtual double
   evaluate(const libMesh::Point &point,
-           const std::vector<double> &expansoin_coefficients) const {
+           const std::vector<double> &expansion_coefficients) const {
 
     const auto modal_values = evaluate_bases(point);
     const auto result =
         std::inner_product(modal_values.begin(), modal_values.end(),
-                           expansoin_coefficients.begin(), 0);
+                           expansion_coefficients.begin(), 0);
     return result;
   }
   virtual unsigned int n_dofs() const = 0;
