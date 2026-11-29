@@ -7,6 +7,7 @@
 * help with importing `libmesh`.
 * Understanding how to do functional expansion with `libMesh`.
 * Help debugging making `Nuclide` hashable.
+* Help with moving unique pointers in constructors, and general abstract class confusion.
 
 
 # Walid
