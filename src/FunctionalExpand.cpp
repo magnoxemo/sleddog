@@ -1,12 +1,10 @@
 #include "FunctionalExpand.h"
-#include <Eigen/Dense>
-#include <tuple>
 
-#include <libmesh/elem.h>
-#include <libmesh/fe.h>
-#include <libmesh/fe_type.h>
-#include <libmesh/libmesh.h>
-#include <libmesh/point.h>
+#include <memory>
+
+#include "libmesh/fe.h"
+#include "libmesh/fe_type.h"
+#include "libmesh/libmesh.h"
 
 namespace sleddog {
 // ------------------- JankTensor-------------------------
@@ -29,8 +27,8 @@ JankTensor
 FuncExpandBasis::triple_prod_int(const FuncExpandBasis &basis_b,
                                  const FuncExpandBasis &basis_c) const {
   unsigned int ni = this->n_dofs();
-  unsigned int nj = this->n_dofs();
-  unsigned int nk = this->n_dofs();
+  unsigned int nj = basis_b.n_dofs();
+  unsigned int nk = basis_c.n_dofs();
   JankTensor ret = JankTensor(ni, nj, nk);
   std::tuple<double, double> basis_limits = this->basis_limits();
   unsigned int N_POINTS = 100;
@@ -40,12 +38,9 @@ FuncExpandBasis::triple_prod_int(const FuncExpandBasis &basis_b,
 
   std::vector<double> eval_a, eval_b, eval_c;
   // Trapezoidal integration
-  double multiplier = dx / 2;
-  for (unsigned int point_idx; point_idx < N_POINTS; point_idx++) {
-    if (point_idx == 1)
-      multiplier = dx;
-    else if (point_idx == N_POINTS - 1)
-      multiplier = dx / 2;
+  for (unsigned int point_idx = 0; point_idx <= N_POINTS; point_idx++) {
+    const double multiplier =
+        (point_idx == 0 || point_idx == N_POINTS) ? dx / 2 : dx;
     eval_a = this->evaluate_bases(x);
     eval_b = basis_b.evaluate_bases(x);
     eval_c = basis_c.evaluate_bases(x);
@@ -61,7 +56,7 @@ FuncExpandBasis::triple_prod_int(const FuncExpandBasis &basis_b,
 }
 
 std::vector<double>
-LibMeshLegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
+LegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
   libMesh::FEType fe_type(libMesh::THIRD, libMesh::LEGENDRE);
   const unsigned int dim = this->elem_.dim();
   std::unique_ptr<libMesh::FEBase> fe = libMesh::FEBase::build(dim, fe_type);

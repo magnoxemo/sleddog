@@ -1,0 +1,3 @@
+add_executable(test_functional_expand test_functional_expand.cpp)
+target_link_libraries(test_functional_expand libdog)
+add_test(NAME functional_expand COMMAND test_functional_expand)
