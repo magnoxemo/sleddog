@@ -1,5 +1,6 @@
 #include "FunctionalExpand.h"
 
+#include <cassert>
 #include <memory>
 
 #include "libmesh/fe.h"

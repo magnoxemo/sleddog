@@ -14,6 +14,7 @@ namespace sleddog {
         double Q = 0.0;
         bool operator==(const Reaction& react) const noexcept {
             return (this->type == react.type) && (this->target == react.target);
+        }
     };
 
     // Edge in the depletion graph: a radioactive decay mode.
@@ -47,4 +48,5 @@ template<> struct std::hash<sleddog::Reaction> {
         std::size_t h2 = std::hash<std::string>{}(react.target);
         return h1 ^ (h2 << 1);
     }
+};
 #endif
