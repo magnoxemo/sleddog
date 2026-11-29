@@ -30,9 +30,7 @@ jobs:
           EIGEN3_ROOT=/opt/libmesh/include cmake ..
           make -j 2
 
-    - name: tests
+      - name: tests
         shell: bash
         run: |
           cd build && ./tests/test_functional_expand
-          
-          
