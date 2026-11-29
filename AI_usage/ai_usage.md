@@ -6,6 +6,7 @@
 * struggling through what `const` means.
 * help with importing `libmesh`.
 * Understanding how to do functional expansion with `libMesh`.
+* Help debugging making `Nuclide` hashable.
 
 
 # Walid

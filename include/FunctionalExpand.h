@@ -1,7 +1,6 @@
 #ifndef SLEDDOG_FUNCEXPAND_H
 #define SLEDDOG_FUNCEXPAND_H
 
-#include <Eigen/Dense>
 #include <libmesh/elem.h>
 #include <libmesh/point.h>
 #include <numeric>
