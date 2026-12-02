@@ -1,7 +1,12 @@
 #ifndef SLEDDOG_CRAM_COEFFS_H
 #define SLEDDOG_CRAM_COEFFS_H
 
-// copied from openmc/deplete/cram.py
+/* Maria, P. (2016) ‘Higher-Order Chebyshev Rational Approximation Method
+ * and Application to Burnup Equations’, Nuclear Science and Engineering,
+ * 182(3), pp. 297–318. doi: 10.13182/NSE15-26.
+ *
+ * The numerical values were copied from openmc/deplete/cram.py
+ */
 
 #include <array>
 #include <complex>
