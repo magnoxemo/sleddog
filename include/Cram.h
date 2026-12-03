@@ -1,7 +1,6 @@
 #ifndef SLEDDOG_CRAM_H
 #define SLEDDOG_CRAM_H
 
-#include <Eigen/Sparse>
 #include "OdeSolver.h"
 
 namespace sleddog {

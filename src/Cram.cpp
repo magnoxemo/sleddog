@@ -57,10 +57,9 @@ Eigen::VectorXd cram(const Eigen::SparseMatrix<double> &A,
   if (substeps == 0)
     throw std::invalid_argument("CRAM: substeps must be positive");
 
-  namespace c = cram_coeffs;
   if (order == CramOrder::Order16)
-    return ipf_cram(A, n0, dt, substeps, c::alpha_16, c::theta_16, c::alpha0_16);
-  return ipf_cram(A, n0, dt, substeps, c::alpha_48, c::theta_48, c::alpha0_48);
+    return ipf_cram(A, n0, dt, substeps, cram_coeffs::alpha_16, cram_coeffs::theta_16, cram_coeffs::alpha0_16);
+  return ipf_cram(A, n0, dt, substeps, cram_coeffs::alpha_48, cram_coeffs::theta_48, cram_coeffs::alpha0_48);
 }
 
 } // namespace sleddog
