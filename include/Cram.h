@@ -5,9 +5,10 @@
 
 namespace sleddog {
 
+// Order of the Chebyshev rational approximation to the matrix exponential.
 enum class CramOrder { Order16, Order48 };
 
-// A is going to be the transmutation matrix
+// Returns n(dt) for dn/dt = A n, n(0) = n0, with A the transmutation matrix.
 Eigen::VectorXd cram(const TransmutationMatrix &A,
                      const Eigen::VectorXd &n0, double dt,
                      CramOrder order = CramOrder::Order48,
