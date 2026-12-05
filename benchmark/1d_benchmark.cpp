@@ -19,6 +19,8 @@
 
 #include "ChainFile.h"
 #include "Reactions.h"
+#include "FunctionalExpand.h"
+#include "FunctionalExpansionElementObject.h"
 
 
 
@@ -94,6 +96,24 @@ int main(int argc, char* argv[]) {
         std::cout<<"added variable index = "<< var_index <<" for isotope "<< isotope.first<<"\n";
     }
 
+
+    // okay now that we have the variable added to the system we need to fix the reaction rates.
+    // this benchmark is going to be a method of manufactured solution proof. so we are going to make
+    // up the spatial reaction which in a real scenario will come as a form of FET tally from  OpenMC or any MC code
+    // FET is local and defined on mesh elements.
+
+
+    const auto number_of_mesh_elements = mesh.n_active_elem(); // In a scenario we do adaptive mesh refinement
+
+    std::vector<sleddog::FunctionalExpansionElementObject<sleddog::LegendreBasis>> reaction_rate_fet_objects;
+    reaction_rate_fet_objects.reserve(number_of_mesh_elements);
+    for (const auto elem:mesh.active_element_ptr_range()) {
+        std::vector<double> co_efficients={1, 0};
+         reaction_rate_fet_objects.push_back(
+             sleddog::FunctionalExpansionElementObject<sleddog::LegendreBasis>(*elem, 1, co_efficients)
+             );
+
+    }
 
     return 0;
 }
