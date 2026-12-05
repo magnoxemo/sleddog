@@ -30,6 +30,10 @@ namespace sleddog {
       return _nuclides;
     }
 
+    std::unordered_map<std::string, Nuclide> & nuclides() {
+      return this->_nuclides;
+    }
+
   private:
     static Nuclide parse_nuclide(const pugi::xml_node &node);
 

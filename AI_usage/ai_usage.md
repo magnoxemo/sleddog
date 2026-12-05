@@ -12,3 +12,6 @@
 
 # Walid
 * Claude assisted for writing unit tests 
+* CRAM software implementation planning 
+* ipf implementation planning 
+* cram test implementation
