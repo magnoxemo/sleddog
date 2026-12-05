@@ -24,16 +24,12 @@ void check_near(double actual, double expected, double tol,
 // the basis {1, x} on [-1, 1]
 class LinearBasis : public sleddog::FuncExpandBasis {
 public:
-  sleddog::JankTensor
-  triple_prod_int(const sleddog::FuncExpandBasis &b,
-                  const sleddog::FuncExpandBasis &c) const override {
-    return sleddog::FuncExpandBasis::triple_prod_int(b, c);
-  }
   std::vector<double> evaluate_bases(libMesh::Point point) const override {
     return {1.0, point(0)};
   }
   std::tuple<double, double> basis_limits() const override { return {-1, 1}; }
   unsigned int n_dofs() const override { return 2; }
+  std::vector<double> bases_norms_sq() const override { return {2, 2/3}; }
 };
 
 void test_tensor_storage() {

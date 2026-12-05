@@ -19,6 +19,8 @@ private:
     std::vector<Eigen::MatrixXd> transmute_matrices_;
     NucMap nuclide_conc_;
     double time_;
+    unsigned int n_nucs_;
+    unsigned int n_dofs_;
 
 public:
     virtual ~OdeSolver() = default;
@@ -36,6 +38,7 @@ public:
     void solve_to_t(double dt, double end_t);
     const NucMap& get_nuclide_concentration() const;
     double get_time() const;
+    unsigned int idx(unsigned int i_nuc, unsigned int i_basis);
 };
 
 }

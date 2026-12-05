@@ -1,6 +1,7 @@
 #ifndef SLEDDOG_REACTIONS_H
 #define SLEDDOG_REACTIONS_H
 
+#include <cmath>
 #include <optional>
 #include <unordered_set>
 #include <set>
@@ -26,12 +27,26 @@ namespace sleddog {
 
     struct Nuclide {
         std::string name;
+        unsigned int Z;
+        unsigned int A;
         std::optional<double> half_life;
         std::vector<Decay> decays;
         std::vector<Reaction> reactions;
 
         bool operator==(const Nuclide& nuclide2) const noexcept {
                 return this->name == nuclide2.name;
+        }
+        // sorts by Z first, and then A
+        bool operator<(const Nuclide& nuclide2) const noexcept {
+            if (this->Z < nuclide2.Z)
+                return true;
+            return (this->Z == nuclide2.Z) && (this->A < nuclide2.A);
+        }
+
+        double get_lambda() {
+            if (this->half_life.has_value())
+                return std::log(2.0) / this->half_life.value();
+            return 0.0;
         }
     };
 

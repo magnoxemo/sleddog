@@ -8,6 +8,9 @@
 * Understanding how to do functional expansion with `libMesh`.
 * Help debugging making `Nuclide` hashable.
 * Help with moving unique pointers in constructors, and general abstract class confusion.
+* Help with making a reference to a `unique_ptr` object.
+
+* all queries were with Claude (Sonnet 5.5).
 
 
 # Walid

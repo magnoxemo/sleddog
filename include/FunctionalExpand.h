@@ -34,6 +34,7 @@ public:
                                      const FuncExpandBasis &) const;
   virtual std::vector<double> evaluate_bases(libMesh::Point) const = 0;
   virtual std::tuple<double, double> basis_limits() const = 0;
+  virtual std::vector<double> bases_norms_sq() const = 0;
   virtual double
   evaluate(const libMesh::Point &point,
            const std::vector<double> &expansion_coefficients) const {
@@ -45,6 +46,7 @@ public:
     return result;
   }
   virtual unsigned int n_dofs() const = 0;
+  virtual std::vector<double> extract_coefficients() const = 0;
 };
 
 class LegendreBasis : public FuncExpandBasis {
@@ -59,6 +61,7 @@ public:
 private:
   const libMesh::Elem &elem_;
   const unsigned int order_;
+  virtual std::vector<double> bases_norms_sq() const override;
 };
 } // namespace sleddog
 #endif
