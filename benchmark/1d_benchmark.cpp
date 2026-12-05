@@ -2,6 +2,8 @@
 #include <iostream>
 #include <filesystem>
 #include <algorithm>
+#include <ranges>
+
 
 #include "libmesh/libmesh.h"
 #include "libmesh/mesh.h"
@@ -16,6 +18,7 @@
 // dog includes
 
 #include "ChainFile.h"
+#include "Reactions.h"
 
 
 
@@ -33,27 +36,48 @@ namespace sleddog {
 
         nuclide_reactions = new_reactions;
     }
+
+    // helper elf for filling out the variable data in an element
+    // I will implement that later
+    void fill_dof();
 }
+
 // this is going to be a simple 1D transmutation
 // problem where 1D iron bar is irradiated
 int main(int argc, char* argv[]) {
 
-    // libMesh::LibMeshInit init(argc, argv);
+    libMesh::LibMeshInit init(argc, argv);
     const std::filesystem::path chain_file_path = argv[1];
-    //
-    // libMesh::Mesh mesh(init.comm());
-    //
-    // libMesh::MeshTools::Generation::build_line(mesh, 10, 0.0, 5.0, libMesh::EDGE2);
-    // libMesh::EquationSystems equation_system(mesh);
-    // auto & system = equation_system.add_system<libMesh::LinearImplicitSystem>("sled_dog_depletion_problem");
+
+    libMesh::Mesh mesh(init.comm());
+
+
+    sleddog::ChainFile chain_file(chain_file_path);
+    const std::set<std::string> iron_isotopes = {"Fe56"};
+
+
+    libMesh::MeshTools::Generation::build_line(mesh, 10, 0.0, 5.0, libMesh::EDGE2);
+    libMesh::EquationSystems equation_system(mesh);
+    auto & system = equation_system.add_system<libMesh::LinearImplicitSystem>("khazaduum_problem");
+
+
+    // adding one variable per isotope. our isotope basis is local and
+    // discontinuous at the element interface. We are evaluating the
+    // basis at the quadrature point.
+
+    // adding one variable per isotope
+    std::vector<unsigned int > variable_index;
+    for (auto isotope: iron_isotopes) {
+        const auto var_index = system.add_variable(isotope+"_concentration",libMesh::SIXTH , libMesh::MONOMIAL);
+        variable_index.push_back(var_index);
+    }
+
+    // I will need that later for storing the solution in the mesh later.
+    // libMesh::DofMap & system = system.get_dof_map();
 
 
     // now let's figure out which isotopes we need to track
     // and build the tree from the chain file
-
-    sleddog::ChainFile chain_file(chain_file_path);
-    const std::set<std::string> iron_isotopes = {"Fe56","Fe57" };
-
 
     chain_file.build(iron_isotopes);
 
@@ -61,16 +85,14 @@ int main(int argc, char* argv[]) {
     // reaction rate for all isotopes with no branching. In this test problem
     // we will transmute Fe56 only which's final product will be Fe57.
     // Fe56 has a bunch of other transmutation reactions as well but we will
-    // ignore those for now. In other word i will have to edit the nuclide object.
+    // ignore those for now. In other word I will have to edit the nuclide object.
 
-    sleddog::keep_only_reactions({"(n,gamma)", "(n,2n)"}, chain_file.nuclides()["Fe56"].reactions);
+    auto reactions = &chain_file.nuclides()["Fe56"].reactions;
+    sleddog::keep_only_reactions({"(n,gamma)", "(n,2n)"}, *reactions);
 
-    std::cout<<"==================================\n";
-
-    // Fe56.reactions = std::vector<sleddog::Reaction>({n_gamma});
-
-    for (const auto reaction:chain_file.nuclides()["Fe56"].reactions)
-        std::cout<<reaction.type<<std::endl;
+    for (const auto[isotope, var_index] : std::ranges::views::zip(chain_file.nuclides(), variable_index)) {
+        std::cout<<"added variable index = "<< var_index <<" for isotope "<< isotope.first<<"\n";
+    }
 
 
     return 0;
