@@ -12,52 +12,50 @@
 
 namespace sleddog {
 
-// Maps each nuclide to the basis used to expand it in space.
 using NucMap = std::unordered_map<Nuclide, std::unique_ptr<FuncExpandBasis>>;
 
-// Sparse matrix A in dn/dt = A n.
-using TransmutationMatrix = Eigen::SparseMatrix<double>;
-
-// Abstract solver for independent systems dn/dt = A n, one matrix per state.
 class OdeSolver {
+private:
+  std::vector<Eigen::MatrixXd> transmute_matrices_;
+  NucMap nuclide_conc_;
+  double time_ = 0.0;
+  unsigned int n_nucs_;
+  unsigned int n_dofs_;
 
 public:
   virtual ~OdeSolver() = default;
   OdeSolver(OdeSolver &&) = default;
   OdeSolver &operator=(OdeSolver &&) = default;
+  explicit OdeSolver(
+      NucMap nucs,
+      const std::unordered_map<Reaction, std::unique_ptr<FuncExpandBasis>>
+          &reactions)
+      : nuclide_conc_(std::move(nucs)) {
+    this->transmute_matrices_ =
+        this->build_matrices(this->nuclide_conc_, reactions);
+    this->n_nucs_ = this->nuclide_conc_.size();
+    this->n_dofs_ = this->nuclide_conc_.begin()->second->n_dofs();
+  }
 
-  OdeSolver(NucMap nucs, std::vector<TransmutationMatrix> matrices, std::vector<Eigen::VectorXd> states);
+  std::vector<Eigen::MatrixXd> build_matrices(
+      const NucMap &,
+      const std::unordered_map<Reaction, std::unique_ptr<FuncExpandBasis>> &);
 
-  // Advances the states and the time by dt.
+  const std::vector<Eigen::MatrixXd> &get_transmute_matrices() {
+    return this->transmute_matrices_;
+  }
+
   virtual void solve(double dt) = 0;
-
-  // Steps until end_t, adjusting the last step so as to land on it.
   void solve_to_t(double dt, double end_t);
-
-  // Returns the basis expansion of each nuclide.
   const NucMap &get_nuclide_concentration() const;
-
-  // Returns the state vector of every system.
-  const std::vector<Eigen::VectorXd> &get_states() const;
-
-  // Returns the current simulation time.
   double get_time() const;
-
-protected:
-  // Transmutation matrix of each system, in the same order as states_.
-  std::vector<TransmutationMatrix> transmute_matrices_;
-
-  // State vector of each system, ordered like the rows of its matrix.
-  std::vector<Eigen::VectorXd> states_;
-
-  // Basis expansion of each nuclide.
-  NucMap nuclide_conc_;
-
-  // Current simulation time.
-  double time_ = 0.0;
-
+  /**
+   * Calculates the index in the transmutation matrices for nuclide i_nuc,
+   * and basis i_basis.
+   */
+  unsigned int idx(unsigned int i_nuc, unsigned int i_basis);
 };
 
-} // namespace sleddog
+}
 
 #endif
