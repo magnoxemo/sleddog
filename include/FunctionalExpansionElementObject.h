@@ -19,7 +19,9 @@ namespace sleddog {
         _expansion_co_efficients(co_efficients) {
 
             if (_expansion_co_efficients.size()!=_functional_expand.n_dofs()) {
-
+                // I need to fix that O(n^3) dof thingy for 1D and 2D problem
+                std::invalid_argument("n_dof must be equal to the size"
+                             " of the expansion_co_efficients\n");
             }
 
         }
