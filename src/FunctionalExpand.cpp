@@ -56,8 +56,7 @@ FuncExpandBasis::triple_prod_int(const FuncExpandBasis &basis_b,
   return ret;
 }
 
-std::vector<double>
-LegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
+std::vector<double> LegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
   libMesh::FEType fe_type(libMesh::THIRD, libMesh::LEGENDRE);
   const unsigned int dim = this->elem_.dim();
   std::unique_ptr<libMesh::FEBase> fe = libMesh::FEBase::build(dim, fe_type);
@@ -72,12 +71,13 @@ LegendreBasis::evaluate_bases(libMesh::Point phys_x) const {
 }
 
 std::vector<double> LegendreBasis::bases_norms_sq() const {
-    std::vector<double> ret = std::vector<double>(this->n_dofs());
-    ret.push_back(2.0);
-    // using Rogrigue's formula from wiki: <https://en.wikipedia.org/wiki/Legendre_polynomials>
-    for (unsigned int n = 1; n < this->n_dofs(); n++) 
-        ret.push_back( 2.0 / (2.0*n + 1.0));
-    return ret;
+  std::vector<double> ret = std::vector<double>(this->n_dofs());
+  ret.push_back(2.0);
+  // using Rogrigue's formula from wiki:
+  // <https://en.wikipedia.org/wiki/Legendre_polynomials>
+  for (unsigned int n = 1; n < this->n_dofs(); n++)
+    ret.push_back(2.0 / (2.0 * n + 1.0));
+  return ret;
 }
 
 } // namespace sleddog
