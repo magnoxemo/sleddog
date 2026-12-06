@@ -7,9 +7,9 @@
 #include <vector>
 
 namespace sleddog {
-OdeSolver OdeSolver::build_system(
-        NucMap nuclides,
-        std::unordered_map<Reaction, std::unique_ptr<FuncExpandBasis>> reactions) 
+std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
+        const NucMap& nuclides,
+        const std::unordered_map<Reaction, std::unique_ptr<FuncExpandBasis>>& reactions) 
 {
     // Assumes the same basis and poly order for all bases
     FuncExpandBasis& example_basis = *reactions.begin()->second;
@@ -80,11 +80,7 @@ OdeSolver OdeSolver::build_system(
                 }
         }
     }
-
-    auto ret = OdeSolver(std::move(nuclides), matrices);
-    ret.n_nucs_ = n_nucs;
-    ret.n_dofs_ = n_dofs;
-    return ret;
+    return matrices;
 }
 
 const NucMap& OdeSolver::get_nuclide_concentration() const {

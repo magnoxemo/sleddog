@@ -9,6 +9,7 @@
 * Help debugging making `Nuclide` hashable.
 * Help with moving unique pointers in constructors, and general abstract class confusion.
 * Help with making a reference to a `unique_ptr` object.
+* Learned why my inherited factory method from an abstract class was a bad idea.
 
 * all queries were with Claude (Sonnet 5.5).
 

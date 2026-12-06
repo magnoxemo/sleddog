@@ -58,6 +58,7 @@ public:
   std::tuple<double, double> basis_limits() const override { return {-1, 1}; }
 
   unsigned int n_dofs() const final{ return (order_ + 1) * (order_ + 1) * (order_ + 1);};
+  virtual std::vector<double> extract_coefficients() const override { return {1.0 }; }
 private:
   const libMesh::Elem &elem_;
   const unsigned int order_;
