@@ -48,6 +48,10 @@ public:
     void solve_to_t(double dt, double end_t);
     const NucMap& get_nuclide_concentration() const;
     double get_time() const;
+    /**
+     * Calculates the index in the transmutation matrices for nuclide i_nuc,
+     * and basis i_basis.
+     */
     unsigned int idx(unsigned int i_nuc, unsigned int i_basis);
 };
 

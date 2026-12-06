@@ -43,7 +43,7 @@ namespace sleddog {
             return (this->Z == nuclide2.Z) && (this->A < nuclide2.A);
         }
 
-        double get_lambda() {
+        const double get_lambda() const {
             if (this->half_life.has_value())
                 return std::log(2.0) / this->half_life.value();
             return 0.0;
