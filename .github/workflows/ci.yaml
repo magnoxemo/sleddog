@@ -33,4 +33,8 @@ jobs:
       - name: tests
         shell: bash
         run: |
-          cd build && ./tests/test_functional_expand
+          cd build 
+          ./tests/test_functional_expand 
+          ./tests/test_cram
+          ./tests/test_functional_expand 
+          ./tests/test_transmute_mat

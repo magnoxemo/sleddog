@@ -2,6 +2,8 @@
 #include "CramCoefficients.h"
 
 #include <Eigen/SparseLU>
+#include <array>
+#include <complex>
 #include <stdexcept>
 #include <vector>
 
@@ -17,10 +19,10 @@ using SpMatC = Eigen::SparseMatrix<Complex>;
 // incomplete partial fraction for cram
 template <std::size_t K>
 Eigen::VectorXd
-ipf_cram(const Eigen::SparseMatrix<double> &A, const Eigen::VectorXd &n0,
+ipf_cram(const Eigen::MatrixXd &A, const Eigen::VectorXd &n0,
          double dt, unsigned int substeps, const std::array<Complex, K> &alpha,
          const std::array<Complex, K> &theta, double alpha0) {
-  const SpMatC A_dt = (A * (dt / substeps)).cast<Complex>();
+  const SpMatC A_dt = (A * (dt / substeps)).sparseView().cast<Complex>();
   SpMatC identity(A.rows(), A.cols());
   identity.setIdentity();
 
@@ -49,7 +51,7 @@ ipf_cram(const Eigen::SparseMatrix<double> &A, const Eigen::VectorXd &n0,
 
 } // namespace
 
-Eigen::VectorXd cram(const Eigen::SparseMatrix<double> &A,
+Eigen::VectorXd cram(const Eigen::MatrixXd &A,
                      const Eigen::VectorXd &n0, double dt, CramOrder order,
                      unsigned int substeps) {
   if (A.rows() != A.cols() || A.rows() != n0.size())

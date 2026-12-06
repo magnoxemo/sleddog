@@ -34,6 +34,24 @@ namespace sleddog {
       return this->_nuclides;
     }
 
+    void set_mass_number(std::string nuclide_name,unsigned int A ) {
+      // first check if the isotope actually lives in the tree
+      if (this->_nuclides.find(nuclide_name)!=this->_nuclides.end())
+        this->_nuclides[nuclide_name].A = A;
+      else {
+        throw std::invalid_argument( nuclide_name + " does not exist!");
+      }
+    }
+
+    void set_atomic_number(std::string nuclide_name,unsigned int Z ) {
+      // first check if the isotope actually lives in the tree
+      if (this->_nuclides.find(nuclide_name)!=this->_nuclides.end())
+        this->_nuclides[nuclide_name].Z = Z;
+      else {
+        throw std::invalid_argument( nuclide_name + " does not exist!");
+      }
+    }
+
   private:
     static Nuclide parse_nuclide(const pugi::xml_node &node);
 
