@@ -19,9 +19,8 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
   unsigned int n = n_dofs * n_nucs;
   // empty init
   std::vector<Eigen::MatrixXd> matrices;
-  matrices.reserve(n_dofs);
-  for (unsigned int i = 0; i < n_dofs; i++)
-    matrices.push_back(Eigen::MatrixXd::Zero(n, n));
+  matrices.push_back(Eigen::MatrixXd::Zero(n, n));
+  Eigen::MatrixXd &matrix = matrices[0];
 
   // prep for build
   JankTensor triple_prods =
@@ -49,10 +48,11 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
         losses += reactions.at(nuc_react)->extract_coefficients()[beta];
       }
       for (unsigned int gamma = 0; gamma < n_dofs; gamma++) {
-        unsigned int mat_i = idx(i, gamma);
-        matrices[gamma](mat_i, mat_i) =
-            -lambda * norms_sq[gamma] -
+        matrix(idx(i, gamma), idx(i, alpha)) -=
             losses * triple_prods.get(alpha, beta, gamma);
+        // decay loss, once per mode
+        if (alpha == beta && alpha == gamma)
+          matrix(idx(i, gamma), idx(i, gamma)) -= lambda * norms_sq[gamma];
       }
       return;
     }
@@ -61,10 +61,8 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
       // add reaction gains
       if (nuc_react.target == nuc_b.name) {
         double coeff = reactions.at(nuc_react)->extract_coefficients()[beta];
-        unsigned int mat_i = idx(i, beta);
-        unsigned int mat_j = idx(j, alpha);
         for (unsigned int gamma = 0; gamma < n_dofs; gamma++) {
-          matrices[gamma](mat_j, mat_i) =
+          matrix(idx(j, gamma), idx(i, alpha)) +=
               coeff * triple_prods.get(alpha, beta, gamma);
         }
       }
@@ -73,10 +71,8 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
     for (Decay &decay_target : nuc_a.decays)
       if (decay_target.target == nuc_b.name) {
         double lambda = nuc_a.get_lambda();
-        unsigned int mat_i = idx(i, beta);
-        unsigned int mat_j = idx(j, alpha);
-        for (unsigned int gamma = 0; gamma < n_dofs; gamma++)
-          matrices[gamma](mat_j, mat_i) = lambda * norms_sq[gamma];
+        if (alpha == beta)
+          matrix(idx(j, alpha), idx(i, alpha)) += lambda * norms_sq[alpha];
       }
   };
   // over outgoing nuclides
@@ -93,6 +89,14 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
     }
   }
   return matrices;
+}
+
+void OdeSolver::normalize_matrices() {
+  const auto norms_sq = nuclide_conc_.begin()->second->bases_norms_sq();
+  for (auto &matrix : transmute_matrices_)
+    for (unsigned int i = 0; i < n_nucs_; i++)
+      for (unsigned int gamma = 0; gamma < n_dofs_; gamma++)
+        matrix.row(idx(i, gamma)) /= norms_sq[gamma];
 }
 
 const NucMap &OdeSolver::get_nuclide_concentration() const {
