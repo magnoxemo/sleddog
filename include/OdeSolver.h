@@ -31,6 +31,10 @@ protected:
       n_dofs_ = nuclide_conc_.begin()->second->n_dofs();
   }
 
+  // Divides row gamma of every matrix by the basis norm, turning the weak form
+  // from build_matrices into dn/dt = A n.
+  void normalize_matrices();
+
 public:
   virtual ~OdeSolver() = default;
   OdeSolver(OdeSolver &&) = default;
@@ -65,6 +69,6 @@ public:
   unsigned int idx(unsigned int i_nuc, unsigned int i_basis);
 };
 
-}
+} // namespace sleddog
 
 #endif

@@ -1,6 +1,7 @@
 #ifndef SLEDDOG_REACTIONS_H
 #define SLEDDOG_REACTIONS_H
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <set>
@@ -42,6 +43,13 @@ struct Nuclide {
     if (this->Z < nuclide2.Z)
       return true;
     return (this->Z == nuclide2.Z) && (this->A < nuclide2.A);
+  }
+
+  // keep only reaction types we are interested about
+  void retain_reaction_types(const std::vector<std::string> &types) {
+    std::erase_if(reactions, [&](const Reaction &reaction) {
+      return std::ranges::find(types, reaction.type) == types.end();
+    });
   }
 
   const double get_lambda() const {
