@@ -30,6 +30,7 @@ public:
   std::tuple<double, double> basis_limits() const override { return {-1, 1}; }
   unsigned int n_dofs() const override { return 2; }
   std::vector<double> bases_norms_sq() const override { return {2, 2/3}; }
+  std::vector<double> extract_coefficients() const override { return {}; }
 };
 
 void test_tensor_storage() {

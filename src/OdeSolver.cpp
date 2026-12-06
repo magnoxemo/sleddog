@@ -29,9 +29,12 @@ OdeSolver OdeSolver::build_system(
         sorted_nucs.push_back(key);
     sort(sorted_nucs.begin(), sorted_nucs.end());
     
+    auto idx = [=](unsigned int i_nuc, unsigned int i_basis) {
+        return i_basis + i_nuc * n_nucs;
+    };
     // closure for avoiding insane nesting
     auto build_entries = [&](
-            Nuclide& nuc_a, Nuclide& nuc_b, unsigned int alpha, unsigned int beta
+            Nuclide& nuc_a, Nuclide& nuc_b, unsigned int i, unsigned int j, unsigned int alpha, unsigned int beta
         ) 
     {
         // Handle i=j, losses
@@ -40,11 +43,24 @@ OdeSolver OdeSolver::build_system(
            double lambda = nuc_a.get_lambda(); 
            double losses = 0;
            for (Reaction& nuc_react : nuc_a.reactions) {
-               losses += reactions.at(nuc_react).extract_coefficients()[beta];
+               losses += reactions.at(nuc_react)->extract_coefficients()[beta];
            }
             for (unsigned int gamma = 0; gamma < n_dofs; gamma++) 
             {
-
+                unsigned int mat_i = idx(i, gamma);
+                matrices[gamma](mat_i,mat_i) = -lambda * norms_sq[gamma] - losses * triple_prods.get(alpha, beta, gamma);
+            }
+            return;
+        }
+        // otherwise i !=j
+        for (Reaction& nuc_react : nuc_a.reactions) {
+            if (nuc_react.target == nuc_b.name) {
+                double coeff = reactions.at(nuc_react)->extract_coefficients()[beta];
+                for (unsigned int gamma = 0; gamma < n_dofs; gamma++) {
+                    unsigned int mat_i = idx(i, beta);
+                    unsigned int mat_j = idx(j, alpha);
+                    matrices[gamma](mat_j, mat_i) = coeff * triple_prods.get(alpha, beta, gamma);
+                }
             }
         }
     };
@@ -60,12 +76,12 @@ OdeSolver OdeSolver::build_system(
             for (unsigned int beta = 0; beta < n_dofs; beta++)
                 for (unsigned int alpha = 0; alpha < n_dofs; alpha++) 
                 {
-                    build_entries(nuc_a, nuc_b, alpha, beta);
+                    build_entries(nuc_a, nuc_b, i, j, alpha, beta);
                 }
         }
     }
 
-    auto ret = OdeSolver(std::move(nuclides), std::vector<Eigen::MatrixXd>());
+    auto ret = OdeSolver(std::move(nuclides), matrices);
     ret.n_nucs_ = n_nucs;
     ret.n_dofs_ = n_dofs;
     return ret;
