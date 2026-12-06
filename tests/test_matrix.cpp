@@ -35,27 +35,23 @@ sleddog::Nuclide get_unobtanium() {
   return unobtanium;
 }
 
-<<<<<<< HEAD
-class DummySolver : public sleddog::OdeSolver {
-=======
 sleddog::Nuclide get_footanium() {
-    sleddog::Nuclide footanium;
-    footanium.name = "Fo-300";
-    footanium.Z = 42;
-    footanium.A = 300; 
-    return footanium;
+  sleddog::Nuclide footanium;
+  footanium.name = "Fo-300";
+  footanium.Z = 42;
+  footanium.A = 300;
+  return footanium;
 }
 
 sleddog::Reaction get_foo_reaction() {
-    sleddog::Reaction foo_capture;
-    foo_capture.type = "(n, gamma)";
-    foo_capture.target = "Fo-300";
-    foo_capture.Q = 1e6;
-    return foo_capture;
+  sleddog::Reaction foo_capture;
+  foo_capture.type = "(n, gamma)";
+  foo_capture.target = "Fo-300";
+  foo_capture.Q = 1e6;
+  return foo_capture;
 }
 
-class DummySolver: public sleddog::OdeSolver {
->>>>>>> 6adab61 (Actual allocate a reaction vector for testing.)
+class DummySolver : public sleddog::OdeSolver {
 public:
   using OdeSolver::OdeSolver;
   virtual void solve(double dt) override {}
@@ -73,29 +69,34 @@ void test_single_decay(libMesh::LibMeshInit &init) {
   mesh.add_point(Point(0.0), 0); // node ids 0 and 1
   mesh.add_point(Point(1.0), 1);
 
-    Elem* edge = mesh.add_elem(Elem::build(EDGE2));
-    Elem& edge_ref = *edge;
-    edge->set_node(0, mesh.node_ptr(0));
-    edge->set_node(1, mesh.node_ptr(1));
-    mesh.prepare_for_use();
-    nuc_map.emplace(unobtanium, std::make_unique<sleddog::LegendreBasis>(edge_ref, 0));
+  Elem *edge = mesh.add_elem(Elem::build(EDGE2));
+  Elem &edge_ref = *edge;
+  edge->set_node(0, mesh.node_ptr(0));
+  edge->set_node(1, mesh.node_ptr(1));
+  mesh.prepare_for_use();
+  nuc_map.emplace(unobtanium,
+                  std::make_unique<sleddog::LegendreBasis>(edge_ref, 0));
 
-    Mesh mesh2(init.comm(), 1);
-    mesh2.add_point(Point(0.0), 0);              // node ids 0 and 1
-    mesh2.add_point(Point(1.0), 1);
-    Elem* edge2 = mesh2.add_elem(Elem::build(EDGE2));
-    Elem& edge2_ref = *edge;
-    edge2->set_node(0, mesh.node_ptr(0));
-    edge2->set_node(1, mesh.node_ptr(1));
-    mesh.prepare_for_use();
-    std::unordered_map<sleddog::Reaction, std::unique_ptr<sleddog::FuncExpandBasis>> reac_map;
-    reac_map.emplace(get_foo_reaction(), std::make_unique<sleddog::LegendreBasis>(edge2_ref, 0));
-    auto dummy = DummySolver(std::move(nuc_map), reac_map);
-    const auto& matrices = dummy.get_transmute_matrices();
-    check_near(static_cast<double>(matrices.size()), 1.0, 1e-8, "Size of matrices vector.");
-    const auto& matrix = matrices[0];
-    // check the size 
-    //check_near(static_cast<double>(matrix.
+  Mesh mesh2(init.comm(), 1);
+  mesh2.add_point(Point(0.0), 0); // node ids 0 and 1
+  mesh2.add_point(Point(1.0), 1);
+  Elem *edge2 = mesh2.add_elem(Elem::build(EDGE2));
+  Elem &edge2_ref = *edge;
+  edge2->set_node(0, mesh.node_ptr(0));
+  edge2->set_node(1, mesh.node_ptr(1));
+  mesh.prepare_for_use();
+  std::unordered_map<sleddog::Reaction,
+                     std::unique_ptr<sleddog::FuncExpandBasis>>
+      reac_map;
+  reac_map.emplace(get_foo_reaction(),
+                   std::make_unique<sleddog::LegendreBasis>(edge2_ref, 0));
+  auto dummy = DummySolver(std::move(nuc_map), reac_map);
+  const auto &matrices = dummy.get_transmute_matrices();
+  check_near(static_cast<double>(matrices.size()), 1.0, 1e-8,
+             "Size of matrices vector.");
+  const auto &matrix = matrices[0];
+  // check the size
+  // check_near(static_cast<double>(matrix.
 }
 } // namespace
 
