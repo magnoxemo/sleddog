@@ -95,8 +95,9 @@ void test_single_decay(libMesh::LibMeshInit &init) {
   check_near(static_cast<double>(matrices.size()), 1.0, 1e-8,
              "Size of matrices vector.");
   const auto &matrix = matrices[0];
-  // check the size
-  // check_near(static_cast<double>(matrix.
+  check_near(static_cast<double>(matrix.rows()), 1.0, 1e-8, "matrix rows.");
+  check_near(static_cast<double>(matrix.cols()), 1.0, 1e-8, "matrix rows.");
+  check_near(matrix(0, 0), lambda_gold, 1e-6, "decay constant in the matrix.");
 }
 } // namespace
 
