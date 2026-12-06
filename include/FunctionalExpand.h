@@ -66,11 +66,11 @@ public:
   virtual std::vector<double> extract_coefficients() const override {
     return {1.0};
   }
+  virtual std::vector<double> bases_norms_sq() const override;
 
 private:
   const libMesh::Elem &elem_;
   const unsigned int order_;
-  virtual std::vector<double> bases_norms_sq() const override;
 };
 } // namespace sleddog
 #endif
