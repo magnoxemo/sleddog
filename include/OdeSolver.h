@@ -5,9 +5,9 @@
 #include "Reactions.h"
 
 #include <Eigen/Dense>
+#include <Eigen/Sparse>
 #include <memory>
 #include <unordered_map>
-#include <utility>
 #include <vector>
 
 namespace sleddog {
@@ -15,12 +15,21 @@ namespace sleddog {
 using NucMap = std::unordered_map<Nuclide, std::unique_ptr<FuncExpandBasis>>;
 
 class OdeSolver {
-private:
+protected:
   std::vector<Eigen::MatrixXd> transmute_matrices_;
   NucMap nuclide_conc_;
   double time_ = 0.0;
-  unsigned int n_nucs_;
-  unsigned int n_dofs_;
+  unsigned int n_nucs_ = 0;
+  unsigned int n_dofs_ = 0;
+
+  // Builds a solver from prebuilt matrices (nucs may be empty).
+  OdeSolver(NucMap nucs, std::vector<Eigen::MatrixXd> matrices)
+      : transmute_matrices_(std::move(matrices)),
+        nuclide_conc_(std::move(nucs)) {
+    n_nucs_ = nuclide_conc_.size();
+    if (!nuclide_conc_.empty())
+      n_dofs_ = nuclide_conc_.begin()->second->n_dofs();
+  }
 
 public:
   virtual ~OdeSolver() = default;
@@ -56,6 +65,6 @@ public:
   unsigned int idx(unsigned int i_nuc, unsigned int i_basis);
 };
 
-} // namespace sleddog
+}
 
 #endif

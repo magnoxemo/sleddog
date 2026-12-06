@@ -2,6 +2,7 @@
 #include "Reactions.h"
 
 #include <Eigen/Dense>
+#include <algorithm>
 #include <memory>
 #include <unordered_map>
 #include <vector>
@@ -99,9 +100,16 @@ const NucMap &OdeSolver::get_nuclide_concentration() const {
 }
 
 void OdeSolver::solve_to_t(double dt, double end_t) {
-  while (this->time_ < end_t)
-    this->solve(dt);
+  while (this->time_ < end_t) {
+    const double step = std::min(dt, end_t - this->time_);
+    this->solve(step);
+  }
 }
+
 double OdeSolver::get_time() const { return this->time_; }
+
+unsigned int OdeSolver::idx(unsigned int i_nuc, unsigned int i_basis) {
+  return i_basis + i_nuc * this->n_dofs_;
+}
 
 } // namespace sleddog
