@@ -1,4 +1,3 @@
-#include "Reactions.h"
 #include "OdeSolver.h"
 #include "Reactions.h"
 
@@ -99,18 +98,9 @@ const NucMap &OdeSolver::get_nuclide_concentration() const {
   return this->nuclide_conc_;
 }
 
-const std::vector<Eigen::VectorXd> &OdeSolver::get_states() const {
-  return this->states_;
-}
-
 void OdeSolver::solve_to_t(double dt, double end_t) {
   while (this->time_ < end_t)
     this->solve(dt);
 }
-double OdeSolver::get_time() const { return this->time_; }
-
-// Returns the current simulation time.
-double OdeSolver::get_time() const { return this->time_; }
 
 } // namespace sleddog
-
