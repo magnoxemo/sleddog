@@ -17,21 +17,23 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
   unsigned int n_nucs = nuclides.size();
   unsigned int n = n_dofs * n_nucs;
   // empty init
-  auto matrices = std::vector<Eigen::MatrixXd>(n_dofs);
-  for (int i = 0; i < n_dofs; i++)
-    matrices.push_back(Eigen::MatrixXd(n, n));
+  std::vector<Eigen::MatrixXd> matrices;
+  matrices.reserve(n_dofs);
+  for (unsigned int i = 0; i < n_dofs; i++)
+    matrices.push_back(Eigen::MatrixXd::Zero(n, n));
 
   // prep for build
   JankTensor triple_prods =
       example_basis.triple_prod_int(example_basis, example_basis);
   std::vector<double> norms_sq = example_basis.bases_norms_sq();
-  std::vector<Nuclide> sorted_nucs = std::vector<Nuclide>(n_nucs);
+  std::vector<Nuclide> sorted_nucs;
+  sorted_nucs.reserve(n_nucs);
   for (const auto &[key, value] : nuclides)
     sorted_nucs.push_back(key);
   sort(sorted_nucs.begin(), sorted_nucs.end());
 
   auto idx = [=](unsigned int i_nuc, unsigned int i_basis) {
-    return i_basis + i_nuc * n_nucs;
+    return i_basis + i_nuc * n_dofs;
   };
   // closure for avoiding insane nesting
   auto build_entries = [&](Nuclide &nuc_a, Nuclide &nuc_b, unsigned int i,
@@ -77,10 +79,10 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
       }
   };
   // over outgoing nuclides
-  for (unsigned int i = 0; i < n; i++) {
+  for (unsigned int i = 0; i < n_nucs; i++) {
     Nuclide &nuc_a = sorted_nucs[i];
     // over incoming nuclides
-    for (unsigned int j = 0; j < n; j++) {
+    for (unsigned int j = 0; j < n_nucs; j++) {
       Nuclide &nuc_b = sorted_nucs[j];
       // over bases?
       for (unsigned int beta = 0; beta < n_dofs; beta++)

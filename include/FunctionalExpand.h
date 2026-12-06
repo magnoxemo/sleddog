@@ -54,11 +54,14 @@ public:
   explicit LegendreBasis(libMesh::Elem &elem, unsigned int order)
       : elem_(elem), order_(order) {}
   ~LegendreBasis() = default;
-  std::vector<double> evaluate_bases(libMesh::Point) const override;
+
+  // evaluates the basis at a parametric point
+  std::vector<double> evaluate_bases(libMesh::Point parametric_point ) const override;
+
   std::tuple<double, double> basis_limits() const override { return {-1, 1}; }
 
   unsigned int n_dofs() const final {
-    return (order_ + 1) * (order_ + 1) * (order_ + 1);
+    return order_ + 1;
   };
   virtual std::vector<double> extract_coefficients() const override {
     return {1.0};

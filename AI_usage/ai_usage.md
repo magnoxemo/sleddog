@@ -16,3 +16,4 @@
 
 # Walid
 * Claude assisted for writing unit tests 
+* Claude helped to debug the stride issue in idx lambda function
