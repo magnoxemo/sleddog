@@ -41,7 +41,7 @@ public:
       const NucMap &,
       const std::unordered_map<Reaction, std::unique_ptr<FuncExpandBasis>> &);
 
-  std::vector<Eigen::MatrixXd> &get_transmute_matrices() {
+  const std::vector<Eigen::MatrixXd> &get_transmute_matrices() {
     return this->transmute_matrices_;
   }
 
