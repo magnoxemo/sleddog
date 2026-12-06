@@ -42,6 +42,7 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
         {
            double lambda = nuc_a.get_lambda(); 
            double losses = 0;
+           // all reaction losses combined
            for (Reaction& nuc_react : nuc_a.reactions) {
                losses += reactions.at(nuc_react)->extract_coefficients()[beta];
            }
@@ -54,15 +55,26 @@ std::vector<Eigen::MatrixXd> OdeSolver::build_matrices(
         }
         // otherwise i !=j
         for (Reaction& nuc_react : nuc_a.reactions) {
+            // add reaction gains
             if (nuc_react.target == nuc_b.name) {
                 double coeff = reactions.at(nuc_react)->extract_coefficients()[beta];
+                unsigned int mat_i = idx(i, beta);
+                unsigned int mat_j = idx(j, alpha);
                 for (unsigned int gamma = 0; gamma < n_dofs; gamma++) {
-                    unsigned int mat_i = idx(i, beta);
-                    unsigned int mat_j = idx(j, alpha);
                     matrices[gamma](mat_j, mat_i) = coeff * triple_prods.get(alpha, beta, gamma);
                 }
             }
         }
+        // add decay gains
+        for (Decay& decay_target : nuc_a.decays)
+            if (decay_target.target == nuc_b.name) {
+                double lambda = nuc_a.get_lambda();
+                unsigned int mat_i = idx(i, beta);
+                unsigned int mat_j = idx(j, alpha);
+                for (unsigned int gamma = 0; gamma < n_dofs; gamma++)
+                    matrices[gamma](mat_j, mat_i) = lambda * norms_sq[gamma];
+            }
+
     };
     // over outgoing nuclides 
     for (unsigned int i = 0; i < n; i++)
