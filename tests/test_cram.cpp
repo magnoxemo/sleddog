@@ -23,13 +23,12 @@ void check_near(double actual, double expected, double tol,
 constexpr double a = 1e-1;
 constexpr double b = 1e-6;
 
-Eigen::SparseMatrix<double> chain_matrix() {
-  Eigen::SparseMatrix<double> A(3, 3);
-  A.insert(0, 0) = -a;
-  A.insert(1, 0) = a;
-  A.insert(1, 1) = -b;
-  A.insert(2, 1) = b;
-  A.makeCompressed();
+Eigen::MatrixXd chain_matrix() {
+  Eigen::MatrixXd A = Eigen::MatrixXd::Zero(3, 3);
+  A(0, 0) = -a;
+  A(1, 0) = a;
+  A(1, 1) = -b;
+  A(2, 1) = b;
   return A;
 }
 
@@ -48,8 +47,8 @@ void check_chain(const Eigen::VectorXd &y, double t, const std::string &what) {
 
 void test_scalar_decay(sleddog::CramOrder order) {
   for (double x : {0.0, 1e-8, 1e-3, 0.1, 1.0, 5.0, 30.0, 1e3, 1e6, 1e12}) {
-    Eigen::SparseMatrix<double> A(1, 1);
-    A.insert(0, 0) = -x;
+    Eigen::MatrixXd A(1, 1);
+    A(0, 0) = -x;
     const auto y = sleddog::cram(A, Eigen::VectorXd::Ones(1), 1.0, order);
     check_near(y(0), std::exp(-x), 1e-12, "scalar decay");
   }
@@ -73,6 +72,27 @@ void test_solver() {
   check_chain(solver.get_states()[1] / 2.0, 100.0, "solver system 1");
 }
 
+// single nuclide, dN/dt = -lambda N, stepped through CramSolver
+void test_simple_decay(sleddog::CramOrder order) {
+  const double half_life = 100.0;
+  const double lambda = std::log(2.0) / half_life;
+  Eigen::MatrixXd A(1, 1);
+  A(0, 0) = -lambda;
+  const double N0 = 1000.0;
+  sleddog::CramSolver solver({}, {A}, {Eigen::VectorXd::Constant(1, N0)},
+                             order);
+  for (double t : {50.0, 100.0, 250.0, 300.0, 1000.0}) {
+    solver.solve_to_t(25.0, t);
+    check_near(solver.get_time(), t, 1e-12, "decay time");
+    check_near(solver.get_states()[0](0), N0 * std::exp(-lambda * t), 1e-9,
+               "simple decay N(t)");
+  }
+  // after exactly one half-life the amount must be halved
+  sleddog::CramSolver half({}, {A}, {Eigen::VectorXd::Constant(1, N0)}, order);
+  half.solve(half_life);
+  check_near(half.get_states()[0](0), N0 / 2.0, 1e-9, "half-life");
+}
+
 } // namespace
 
 int main() {
@@ -80,6 +100,7 @@ int main() {
        {sleddog::CramOrder::Order16, sleddog::CramOrder::Order48}) {
     test_scalar_decay(order);
     test_chain(order);
+    test_simple_decay(order);
   }
   test_solver();
 

@@ -10,7 +10,7 @@ namespace sleddog {
 class CramSolver : public OdeSolver {
 public:
   // Sets up the systems, the CRAM order and the number of substeps per step.
-  CramSolver(NucMap nucs, std::vector<TransmutationMatrix> matrices,
+  CramSolver(NucMap nucs, std::vector<Eigen::MatrixXd> matrices,
              std::vector<Eigen::VectorXd> states,
              CramOrder order = CramOrder::Order48,
              unsigned int substeps = 1);
@@ -18,7 +18,12 @@ public:
   // Advances all states and the time by dt.
   void solve(double dt) override;
 
+  // Current state of every system.
+  const std::vector<Eigen::VectorXd> &get_states() const { return states_; }
+
 private:
+  // One state vector per transmutation matrix.
+  std::vector<Eigen::VectorXd> states_;
 
   // CRAM order used for every solve.
   CramOrder order_;

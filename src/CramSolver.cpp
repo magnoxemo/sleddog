@@ -3,11 +3,11 @@
 namespace sleddog {
 
 CramSolver::CramSolver(NucMap nucs,
-                       std::vector<Eigen::SparseMatrix<double>> matrices,
+                       std::vector<Eigen::MatrixXd> matrices,
                        std::vector<Eigen::VectorXd> states, CramOrder order,
                        unsigned int substeps)
-    : OdeSolver(std::move(nucs), std::move(matrices), std::move(states)),
-      order_(order), substeps_(substeps) {}
+    : OdeSolver(std::move(nucs), std::move(matrices)),
+      states_(std::move(states)), order_(order), substeps_(substeps) {}
 
 void CramSolver::solve(double dt) {
   std::vector<Eigen::VectorXd> next(states_.size());
