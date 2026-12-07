@@ -3,17 +3,16 @@ Manim demonstration: representing a 1-D curve with finite-volume cell averages
 versus a Legendre polynomial (functional) expansion.
 
 Scenes
-    FiniteVolume  brief: mesh + cell averages
     Derivation    f = sum a_i psi_i  ->  inner product with psi_j  ->
-                  orthogonality  ->  a_j = <f, psi_j> / ||psi_j||_2^2,
-                  with every inner product visualized as a signed area
+                  orthogonality  ->  a_j = (2j+1)/2 <f, psi_j>,
+                  with each inner product psi_i psi_j drawn as a signed area
     Refinement    N = p + 1 grows: FV refines while Legendre adds terms
                   (basis appears -> multiplied by a_p -> added to the sum),
-                  and the L2 error of both is plotted against N
+                  and the L2 error of both is plotted against N (log-log)
 
 Render (from this directory, in the `manim` conda env):
     manim -pql functional_expansion.py Derivation
-    manim -pqh functional_expansion.py FiniteVolume Derivation Refinement
+    manim -pqh functional_expansion.py Derivation Refinement
 """
 
 import numpy as np
@@ -30,12 +29,11 @@ def target(x):
     return 0.2 + 0.3 * x + 0.9 * np.exp(-(((x + 0.1) / 0.4) ** 2))
 
 
-N_FV = 6  # cells in the FiniteVolume scene
 J_DEMO = 2  # concrete j used in the derivation
 N_DEMO = 4  # number of terms written out in the derivation
 N_MAX = 20  # largest N = p + 1 in the Refinement scene
-SLOW_STEPS = 3  # refinement steps animated at full speed; the rest go faster
-FAST_FACTOR = 0.35  # run-time multiplier for the fast steps
+SLOW_STEPS = 2  # refinement steps animated at full speed; the rest go faster
+FAST_FACTOR = 0.25  # run-time multiplier for the fast steps
 
 F_COLOR = GREY_A
 BASIS_COLOR = YELLOW
@@ -116,7 +114,7 @@ def sample_grid(max_cells):
     return np.unique(np.concatenate([np.linspace(-1, 1, 801), faces - eps, faces + eps]))
 
 
-GRID = sample_grid(max(N_FV, N_MAX))
+GRID = sample_grid(N_MAX)
 
 # --------------------------------------------------------------------------
 # Drawing helpers
@@ -176,52 +174,7 @@ def caption(tex):
 
 
 # --------------------------------------------------------------------------
-# Scene 1: finite volume (brief)
-# --------------------------------------------------------------------------
-
-
-class FiniteVolume(Scene):
-    def construct(self):
-        n = N_FV
-        e = mesh_edges(n)
-        profile = fv_profile(cell_averages(n))
-
-        title = Text("Finite volume: cell averages", font_size=34).to_edge(UP, buff=0.35)
-        axes = Axes(
-            x_range=[-1, 1, 0.5], y_range=Y_RANGE, x_length=7.4, y_length=5.6,
-            tips=False, axis_config={"include_numbers": True, "font_size": 22},
-        ).to_corner(DL, buff=0.45)
-        f_curve = graph(axes, target, F_COLOR, width=3, opacity=0.7)
-        f_label = MathTex("f(x)", color=F_COLOR, font_size=32).next_to(
-            axes.c2p(0.2, target(0.2)), UR, buff=0.1)
-
-        panel_x = axes.get_right()[0] + 0.5
-        formula = MathTex(
-            r"\bar f_i = \frac{1}{\Delta x}\int_{x_{i-1/2}}^{x_{i+1/2}} f(x)\,dx", font_size=32)
-        formula.next_to(title, DOWN, buff=0.35).set_x(panel_x, direction=LEFT)
-
-        err = MathTex(r"\|f - f_N\|_2 = %.5f" % l2_error(profile, n), font_size=30)
-        err.move_to([panel_x, axes.get_bottom()[1] + 0.3, 0], aligned_edge=LEFT)
-
-        faces = VGroup(*[
-            DashedLine(axes.c2p(x, Y_RANGE[0]), axes.c2p(x, Y_RANGE[1]),
-                       stroke_width=1.5, color=GREY_B, dash_length=0.08)
-            for x in e
-        ])
-        steps = graph(axes, profile, FV_COLOR, width=5)
-        fill = area_under(axes, profile, FV_COLOR)
-
-        self.play(Write(title), run_time=0.6)
-        self.play(Create(axes), run_time=0.7)
-        self.play(Create(f_curve), FadeIn(f_label), run_time=0.9)
-        self.play(Create(faces), Write(formula), run_time=0.9)
-        self.play(Create(steps), FadeIn(fill), run_time=2.0)
-        self.play(FadeIn(err), run_time=0.6)
-        self.wait(2)
-
-
-# --------------------------------------------------------------------------
-# Scene 2: derivation of the coefficients
+# Scene 1: derivation of the coefficients
 # --------------------------------------------------------------------------
 
 
@@ -230,10 +183,6 @@ class Derivation(Scene):
         j, nex = J_DEMO, N_DEMO
         EQ_Y, CAP_Y = 2.3, 1.2
         fs = 40
-        psi_j = lambda x: P(j)(x)
-        f_psi = lambda x: target(x) * psi_j(x)
-        num_val = inner(target, P(j))
-        den_val = inner(P(j), P(j))
 
         def eq(*parts, size=fs):
             m = MathTex(*parts, font_size=size)
@@ -254,59 +203,20 @@ class Derivation(Scene):
 
         title = Text("Finding the coefficients", font_size=34).to_edge(UP, buff=0.3)
 
-        # ---- 1. ansatz -----------------------------------------------------
+        # ---- ansatz -------------------------------------------------------
         ansatz = eq("f(x)", "=", r"\sum_{i=0}^{N-1}", "a_i", r"\,\psi_i(x)")
-        ansatz.shift(0.2 * DOWN)
+        self.play(Write(title), run_time=0.6)
+        self.play(Write(ansatz), run_time=1.0)
+        self.wait(0.3)
 
-        ax = Axes(x_range=[-1, 1, 0.5], y_range=[-1, 1.25, 0.5], x_length=6.4, y_length=3.0,
-                  tips=False, axis_config={"include_numbers": True, "font_size": 20})
-        ax.move_to(DOWN * 1.5 + LEFT * 1.2)
-        yc = [-1, 1.25]
-        f_curve = graph(ax, target, F_COLOR, width=3, y_clip=yc)
-        f_lbl = MathTex("f(x)", font_size=30, color=F_COLOR).next_to(
-            ax.c2p(0.2, target(0.2)), UR, buff=0.1)
-
-        self.play(Write(title))
-        self.play(Write(ansatz))
-        self.play(Create(ax), Create(f_curve), FadeIn(f_lbl))
-        self.wait()
-
-        # ---- 2. inner product with psi_j ----------------------------------
+        # ---- inner product with psi_j, sum pulled out ---------------------
         eq2 = eq(r"\int_{-1}^{1}", "f", r"\,\psi_j", r"\,dx", "=",
-                 r"\int_{-1}^{1}", r"\sum_{i=0}^{N-1}", "a_i", r"\,\psi_i", r"\,\psi_j", r"\,dx")
-        self.play(new_caption(r"multiply both sides by $\psi_j$ and integrate over $[-1, 1]$"))
-        self.play(TransformMatchingShapes(ansatz, eq2), run_time=2)
-
-        psi_curve = graph(ax, psi_j, BASIS_COLOR, width=3, y_clip=yc)
-        psi_lbl = MathTex(r"\psi_%d = P_%d" % (j, j), font_size=30, color=BASIS_COLOR)
-        psi_lbl.next_to(ax.c2p(1, psi_j(1.0)), RIGHT, buff=0.15)
-        jtag = MathTex(r"\text{e.g. } j = %d" % j, font_size=30).next_to(ax, LEFT, buff=0.4)
-        self.play(FadeIn(jtag), Create(psi_curve), FadeIn(psi_lbl))
-        self.wait(0.5)
-
-        prod = signed_area(ax, f_psi, yc)
-        prod_lbl = MathTex(r"f\,\psi_%d" % j, font_size=30).next_to(
-            ax.c2p(1, f_psi(1.0)), RIGHT, buff=0.15)
-        val_lbl = MathTex(r"\int_{-1}^{1} f\,\psi_%d\,dx = %.3f" % (j, num_val), font_size=32)
-        val_lbl.next_to(ax, RIGHT, buff=1.0)
-        self.play(
-            f_curve.animate.set_stroke(opacity=0.3), psi_curve.animate.set_stroke(opacity=0.3),
-            FadeOut(f_lbl), FadeOut(psi_lbl),
-            ReplacementTransform(VGroup(f_curve.copy(), psi_curve.copy()), prod[2]),
-            FadeIn(prod_lbl), run_time=1.5,
-        )
-        self.play(FadeIn(prod[:2]), Write(val_lbl))
-        self.wait()
-
-        # ---- 3. pull sum + coefficients out -------------------------------
-        eq3 = eq(r"\int_{-1}^{1}", "f", r"\,\psi_j", r"\,dx", "=",
                  r"\sum_{i=0}^{N-1}", "a_i", r"\int_{-1}^{1}", r"\,\psi_i", r"\,\psi_j", r"\,dx")
-        self.play(new_caption(r"the $a_i$ are constants: pull them out of the integral"))
-        self.play(TransformMatchingShapes(eq2, eq3), run_time=1.5)
-        self.wait()
+        self.play(new_caption(r"multiply by $\psi_j$ and integrate over $[-1, 1]$"),
+                  TransformMatchingShapes(ansatz, eq2), run_time=1.5)
+        self.wait(1.0)
 
-        # ---- 4. write the sum out for j = 2, N = 4 ------------------------
-        numerator_plot = VGroup(ax, f_curve, psi_curve, prod, prod_lbl, val_lbl)
+        # ---- write the sum out for j = 2, N = 4 ---------------------------
         lhs = MathTex(r"\int_{-1}^{1}", "f", r"\,\psi_%d" % j, r"\,dx", "=", font_size=34)
         terms, row = [], VGroup(lhs)
         for i in range(nex):
@@ -325,8 +235,8 @@ class Derivation(Scene):
 
         insets, ivals = [], []
         for i, t in enumerate(terms):
-            g = lambda x, i=i: P(i)(x) * psi_j(x)
-            ins = integrand_plot(g).next_to(t, DOWN, buff=1.4)
+            g = lambda x, i=i: P(i)(x) * P(j)(x)
+            ins = integrand_plot(g).next_to(t, DOWN, buff=2.0)
             lbl = MathTex(r"\int_{-1}^{1}\psi_%d\,\psi_%d\,dx" % (i, j), font_size=26)
             lbl.next_to(ins, UP, buff=0.1)
             v = inner(P(i), P(j))
@@ -335,24 +245,22 @@ class Derivation(Scene):
             insets.append(VGroup(ins, lbl))
             ivals.append(val)
 
-        self.play(new_caption(r"pick $j = %d$ and write out the sum ($N = %d$)" % (j, nex)),
-                  FadeOut(numerator_plot), FadeOut(jtag))
-        self.play(FadeTransform(eq3, row), run_time=1.5)
-        self.play(LaggedStart(*[FadeIn(s, shift=0.2 * UP) for s in insets], lag_ratio=0.3),
-                  run_time=2)
+        self.play(new_caption(r"e.g. $j = %d$, $N = %d$" % (j, nex)),
+                  FadeTransform(eq2, row), run_time=1.2)
+        self.play(LaggedStart(*[FadeIn(s, shift=0.2 * UP) for s in insets], lag_ratio=0.25),
+                  run_time=1.5)
         self.wait(0.5)
 
-        # ---- 5. orthogonality ---------------------------------------------
+        # ---- orthogonality ------------------------------------------------
         self.play(new_caption(
-            r"orthogonality: $\int_{-1}^{1}\psi_i\,\psi_j\,dx = 0$ for $i \neq j$"))
-        self.play(LaggedStart(*[Write(v) for v in ivals], lag_ratio=0.3), run_time=2)
-        self.wait(0.5)
+            r"orthogonality: $\int_{-1}^{1}\psi_i\,\psi_j\,dx = 0$ for $i \neq j$"),
+            LaggedStart(*[Write(v) for v in ivals], lag_ratio=0.25), run_time=1.2)
+        self.wait(1.0)
         others = [i for i in range(nex) if i != j]
         crosses = [Cross(terms[i], stroke_width=4) for i in others]
         self.play(*[Create(c) for c in crosses],
                   *[terms[i].animate.set_opacity(0.4) for i in others],
-                  *[insets[i].animate.set_opacity(0.3) for i in others])
-        self.wait(0.5)
+                  *[insets[i].animate.set_opacity(0.3) for i in others], run_time=0.8)
 
         eq5 = eq(r"\int_{-1}^{1}", "f", r"\,\psi_%d" % j, r"\,dx", "=",
                  "a_%d" % j, r"\int_{-1}^{1}", r"\,\psi_%d" % j, r"\,\psi_%d" % j, r"\,dx")
@@ -363,67 +271,38 @@ class Derivation(Scene):
             *[FadeOut(VGroup(insets[i], ivals[i])) for i in others],
             ReplacementTransform(VGroup(lhs, terms[j]), eq5),
             keep.animate.scale(1.3).move_to(DOWN * 1.0),
-            run_time=1.5,
+            run_time=1.2,
         )
-        self.wait()
+        self.wait(0.8)
 
-        # generalize back to j
-        eq5j = eq(r"\int_{-1}^{1}", "f", r"\,\psi_j", r"\,dx", "=",
-                  "a_j", r"\int_{-1}^{1}", r"\,\psi_j", r"\,\psi_j", r"\,dx")
-        self.play(new_caption(r"the same holds for every $j$"))
-        self.play(TransformMatchingShapes(eq5, eq5j), run_time=1.2)
-        self.wait(0.5)
-
-        # ---- 6. recognise the norm ----------------------------------------
-        eq6 = eq(r"\int_{-1}^{1}", "f", r"\,\psi_j", r"\,dx", "=", "a_j", r"\,\|\psi_j\|_2^2")
-        norm_val = MathTex(r"\|\psi_%d\|_2^2 = %.3f" % (j, den_val), font_size=30)
-        norm_val.move_to(ivals[j])
-        self.play(new_caption(r"$\int_{-1}^{1}\psi_j\,\psi_j\,dx = \|\psi_j\|_2^2$"))
+        # ---- recognise the norm -------------------------------------------
+        eq6 = eq(r"\int_{-1}^{1}", "f", r"\,\psi_%d" % j, r"\,dx", "=", "a_%d" % j,
+                 r"\,\|\psi_%d\|_2^2" % j)
+        norm_lbl = MathTex(r"\|\psi_%d\|_2^2" % j, font_size=34).move_to(insets[j][1])
         self.play(
-            ReplacementTransform(eq5j[:6], eq6[:6]),
-            ReplacementTransform(eq5j[6:], eq6[6]),
-            ReplacementTransform(ivals[j], norm_val),
-            run_time=1.5,
+            new_caption(r"$\int_{-1}^{1}\psi_j\,\psi_j\,dx = \|\psi_j\|_2^2$"),
+            ReplacementTransform(eq5[:6], eq6[:6]),
+            ReplacementTransform(eq5[6:], eq6[6]),
+            ReplacementTransform(insets[j][1], norm_lbl),
+            run_time=1.0,
         )
-        self.wait()
+        self.wait(0.4)
 
-        eq7 = eq("a_j", "=", r"{\int_{-1}^{1} f\,\psi_j\,dx \over \|\psi_j\|_2^2}")
-        self.play(new_caption(r"solve for $a_j$"))
-        self.play(TransformMatchingShapes(eq6, eq7), run_time=1.5)
-
-        # numerator / denominator as areas
-        num_plot = integrand_plot(f_psi, x_length=3.2, y_length=1.6)
-        den_plot = insets[j][0]
-        bar = Line(LEFT * 1.9, RIGHT * 1.9)
-        frac = VGroup(num_plot, bar, den_plot.copy().scale_to_fit_width(3.2))
-        frac.arrange(DOWN, buff=0.25).move_to(LEFT * 1.6 + DOWN * 1.45)
-        frac_lbls = VGroup(
-            MathTex(r"\int_{-1}^{1} f\,\psi_%d\,dx" % j, font_size=28).next_to(frac[0], LEFT, buff=0.4),
-            MathTex(r"\|\psi_%d\|_2^2" % j, font_size=28).next_to(frac[2], LEFT, buff=0.4),
-        )
-        a_val = MathTex(
-            r"a_%d = {%.3f \over %.3f} = %.3f" % (j, num_val, den_val, num_val / den_val),
-            font_size=36).next_to(frac, RIGHT, buff=0.9)
-        self.play(
-            ReplacementTransform(insets[j][0], frac[2]),
-            FadeOut(insets[j][1]), FadeOut(norm_val),
-            FadeIn(num_plot), Create(bar), run_time=1.5,
-        )
-        self.play(FadeIn(frac_lbls), Write(a_val))
-        self.wait()
-
-        # ---- 7. Legendre normalisation ------------------------------------
+        # ---- solve, Legendre normalisation, general j ---------------------
         eq8 = eq("a_j", "=", r"\frac{2j+1}{2}", r"\int_{-1}^{1} f\,\psi_j\,dx")
-        self.play(new_caption(
-            r"Legendre polynomials: $\|P_j\|_2^2 = \dfrac{2}{2j+1}$"))
-        self.play(TransformMatchingShapes(eq7, eq8), run_time=1.5)
+        self.play(
+            new_caption(r"solve for $a_j$, with $\|P_j\|_2^2 = \dfrac{2}{2j+1}$"),
+            TransformMatchingShapes(eq6, eq8),
+            FadeOut(VGroup(insets[j][0], ivals[j], norm_lbl)),
+            run_time=1.5,
+        )
         box = SurroundingRectangle(eq8, color=LEG_COLOR, buff=0.2)
-        self.play(Create(box))
-        self.wait(3)
+        self.play(Create(box), run_time=0.6)
+        self.wait(2.5)
 
 
 # --------------------------------------------------------------------------
-# Scene 3: refinement with matched degrees of freedom
+# Scene 2: refinement with matched degrees of freedom
 # --------------------------------------------------------------------------
 
 
@@ -497,10 +376,10 @@ class Refinement(Scene):
         fv_curve = graph(ax_fv, zero, FV_COLOR, width=4)
         le_curve = graph(ax_le, zero, LEG_COLOR, width=4)
 
-        self.play(Write(counter_lbl), FadeIn(counter))
         self.play(Create(ax_fv), Create(ax_le), Create(conv), FadeIn(lbl_fv), FadeIn(lbl_le),
-                  Write(conv_x), Write(conv_y), run_time=1.5)
-        self.play(Create(f_fv), Create(f_le), FadeIn(ro_fv), FadeIn(ro_le))
+                  Write(conv_x), Write(conv_y), Write(counter_lbl), FadeIn(counter),
+                  run_time=1.0)
+        self.play(Create(f_fv), Create(f_le), FadeIn(ro_fv), FadeIn(ro_le), run_time=0.8)
         self.add(fv_curve, le_curve)
 
         prev_pts = {}
@@ -558,8 +437,6 @@ class Refinement(Scene):
             for col, name in [(FV_COLOR, "Finite volume"), (LEG_COLOR, "Legendre")]
         ]).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         legend.move_to(conv.c2p(1, 10.0 ** y_min), aligned_edge=DL).shift(0.3 * (UP + RIGHT))
-        self.play(FadeIn(legend), run_time=0.6)
-        self.wait(0.5)
 
         # ---- slopes -------------------------------------------------------
         # FV: least-squares slope over the asymptotic range, shown as a dashed fit
@@ -571,8 +448,6 @@ class Refinement(Scene):
                          stroke_width=2.5, dash_length=0.08)
         fit_lbl = MathTex(r"\mathcal{O}(N^{%.1f})" % k_fv, font_size=28, color=FV_COLOR)
         fit_lbl.next_to(interpolate(fit.get_start(), fit.get_end(), 0.6), UR, buff=0.1)
-        self.play(Create(fit), FadeIn(fit_lbl))
-        self.wait(0.5)
 
         # Legendre: no single slope -- secants over successive doublings steepen
         secants = VGroup()
@@ -584,6 +459,7 @@ class Refinement(Scene):
             lbl = MathTex(r"\sim N^{%.1f}" % k, font_size=28, color=LEG_COLOR)
             lbl.next_to(seg.get_center(), DL, buff=0.12)
             secants.add(VGroup(seg, lbl))
-        self.play(LaggedStart(*[AnimationGroup(Create(sg[0]), FadeIn(sg[1]))
-                                for sg in secants], lag_ratio=0.6), run_time=2.5)
-        self.wait(3)
+        self.play(FadeIn(legend), Create(fit), FadeIn(fit_lbl),
+                  *[Create(sg[0]) for sg in secants], *[FadeIn(sg[1]) for sg in secants],
+                  run_time=1.5)
+        self.wait(2)
