@@ -1,4 +1,4 @@
-# sleddog
+# Spectral Legendre Element Discrete Depletion On Grids (SLED-DOG)
 
 [![mad_dog](https://github.com/magnoxemo/sleddog/actions/workflows/ci.yaml/badge.svg)](https://github.com/magnoxemo/sleddog/actions/workflows/ci.yaml) 
 
