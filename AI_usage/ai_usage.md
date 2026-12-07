@@ -22,3 +22,4 @@
 * ipf implementation planning 
 * cram test implementation
 * Claude helped to debug the stride issue in idx lambda function
+* plotting
