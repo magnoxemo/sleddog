@@ -26,6 +26,8 @@
 #include "CramSolver.h"
 #include <cmath>
 #include <fstream>
+#include <chrono>
+#include <cstdlib>
 
 constexpr double r0 = 2e-3;       // 1/s
 constexpr double bar_length = 5.0;
@@ -77,6 +79,17 @@ int main(int argc, char* argv[]) {
     libMesh::LibMeshInit init(argc, argv);
     const std::filesystem::path chain_file_path = argv[1];
 
+    // usage: one_d_iron chain.xml [n_elements=10] [expansion_order=5]
+    // [cram_order=48] [csv=one_d_iron_solution.csv] [samples_per_element=5]
+    const unsigned int n_elements = argc > 2 ? std::atoi(argv[2]) : 10;
+    const unsigned int expansion_order = argc > 3 ? std::atoi(argv[3]) : 5;
+    const sleddog::CramOrder cram_order =
+        (argc > 4 && std::atoi(argv[4]) == 16) ? sleddog::CramOrder::Order16
+                                                : sleddog::CramOrder::Order48;
+    const std::string csv_name = argc > 5 ? argv[5] : "one_d_iron_solution.csv";
+    const unsigned int samples_per_element = argc > 6 ? std::atoi(argv[6]) : 5;
+    const bool sweep_mode = argc > 2;  // sweeps report errors instead of pass/fail
+
     libMesh::Mesh mesh(init.comm());
 
 
@@ -84,7 +97,7 @@ int main(int argc, char* argv[]) {
     const std::set<std::string> iron_isotopes = {"Fe56"};
 
 
-    libMesh::MeshTools::Generation::build_line(mesh, 10, 0.0, 5.0, libMesh::EDGE2);
+    libMesh::MeshTools::Generation::build_line(mesh, n_elements, 0.0, 5.0, libMesh::EDGE2);
     libMesh::EquationSystems equation_system(mesh);
     auto & system = equation_system.add_system<libMesh::LinearImplicitSystem>("khazaduum_problem");
 
@@ -126,20 +139,22 @@ int main(int argc, char* argv[]) {
     }
 
 
-    constexpr unsigned int expansion_order = 5;
     constexpr double dt = 10.0;
-    constexpr unsigned int samples_per_element = 5;
 
     const auto &fe56 = chain_file.nuclides().at("Fe56");
     const double n_reactions = static_cast<double>(fe56.reactions.size());
 
 
     // csv file writer
-    std::ofstream csv("one_d_iron_solution.csv");
+    std::ofstream csv(csv_name);
     csv.precision(15);
     csv << "x,rate,numerical,analytic,error\n";
 
     double max_error = 0.0;
+    double l2_sq = 0.0, ref_sq = 0.0;   // for the relative L2 error
+    double solve_seconds = 0.0;
+    libMesh::QGauss l2_rule(1, static_cast<libMesh::Order>(31));
+    l2_rule.init(libMesh::EDGE2);
 
     // things we could have done: off loading
     for (const auto elem : mesh.active_element_ptr_range()) {
@@ -164,11 +179,23 @@ int main(int argc, char* argv[]) {
 
         n_initial(0) = N0;
 
-        sleddog::CramSolver solver(std::move(nuclides), rates, {n_initial});
+        sleddog::CramSolver solver(std::move(nuclides), rates, {n_initial}, cram_order);
+        const auto t_start = std::chrono::steady_clock::now();
         solver.solve_to_t(dt, end_time);
+        solve_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count();
 
         const std::vector<double> state(solver.get_states()[0].data(),
                                         solver.get_states()[0].data() + expansion_order + 1);
+
+        // element L2 error by high order Gauss quadrature
+        for (unsigned int q = 0; q < l2_rule.n_points(); ++q) {
+            const double xi = l2_rule.qp(q)(0);
+            const double diff = evaluator.evaluate(libMesh::Point(xi), state) -
+                                analytic(x_center + half_width * xi, n_reactions);
+            const double ref = analytic(x_center + half_width * xi, n_reactions);
+            l2_sq += 0.5 * l2_rule.w(q) * half_width * 2.0 * diff * diff;
+            ref_sq += 0.5 * l2_rule.w(q) * half_width * 2.0 * ref * ref;
+        }
         for (unsigned int k = 0; k <= samples_per_element; ++k) {
             // the last sample of each element is the first sample of the next one, so only the
             // final element writes its right edge. That gives a clean check of continuity.
@@ -182,6 +209,13 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "max error = " << max_error << "\n";
+    std::cout << "RESULT n_elements=" << n_elements << " order=" << expansion_order
+              << " cram=" << (cram_order == sleddog::CramOrder::Order16 ? 16 : 48)
+              << " dofs=" << n_elements * (expansion_order + 1)
+              << " max_error=" << max_error
+              << " rel_l2=" << std::sqrt(l2_sq / ref_sq)
+              << " solve_s=" << solve_seconds << "\n";
+    if (sweep_mode) return 0;
     if (max_error > 1e-6) {
         std::cerr << "FAILED: benchmark error above tolerance\n";
         return 1;
