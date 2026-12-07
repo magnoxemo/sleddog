@@ -11,6 +11,7 @@
 * Help with making a reference to a `unique_ptr` object.
 * Learned why my inherited factory method from an abstract class was a bad idea.
 * Adapted dog silhouette image to be ASCII logo. 
+* Made animations about functional expansions with manim.
 
 * all queries were with Claude (Sonnet 5.5).
 
