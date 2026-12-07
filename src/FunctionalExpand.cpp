@@ -7,6 +7,7 @@
 #include "libmesh/fe_type.h"
 #include "libmesh/libmesh.h"
 #include "libmesh/jacobi_polynomials.h"
+#include "libmesh/quadrature_gauss.h"
 
 namespace sleddog {
 // ------------------- JankTensor-------------------------
@@ -33,26 +34,25 @@ FuncExpandBasis::triple_prod_int(const FuncExpandBasis &basis_b,
   unsigned int nk = basis_c.n_dofs();
   JankTensor ret = JankTensor(ni, nj, nk);
   std::tuple<double, double> basis_limits = this->basis_limits();
-  unsigned int N_POINTS = 100;
-  double dx =
-      (std::get<1>(basis_limits) - std::get<0>(basis_limits)) / N_POINTS;
-  double x = std::get<0>(basis_limits);
+  // Gauss-Legendre rule for 31th order , mapped onto the basis limits
+  libMesh::QGauss rule(1, static_cast<libMesh::Order>(31));
+  rule.init(libMesh::EDGE2);
+  const double mid =
+      0.5 * (std::get<0>(basis_limits) + std::get<1>(basis_limits));
+  const double half =
+      0.5 * (std::get<1>(basis_limits) - std::get<0>(basis_limits));
 
-  std::vector<double> eval_a, eval_b, eval_c;
-  // Trapezoidal integration
-  for (unsigned int point_idx = 0; point_idx <= N_POINTS; point_idx++) {
-    const double multiplier =
-        (point_idx == 0 || point_idx == N_POINTS) ? dx / 2 : dx;
-    eval_a = this->evaluate_bases(x);
-    eval_b = basis_b.evaluate_bases(x);
-    eval_c = basis_c.evaluate_bases(x);
-    for (int i = 0; i < ni; i++)
-      for (int j = 0; j < nj; j++)
-        for (int k = 0; k < nk; k++)
+  for (unsigned int q = 0; q < rule.n_points(); q++) {
+    const double x = mid + half * rule.qp(q)(0);
+    const double w = half * rule.w(q);
+    const auto eval_a = this->evaluate_bases(x);
+    const auto eval_b = basis_b.evaluate_bases(x);
+    const auto eval_c = basis_c.evaluate_bases(x);
+    for (unsigned int i = 0; i < ni; i++)
+      for (unsigned int j = 0; j < nj; j++)
+        for (unsigned int k = 0; k < nk; k++)
           ret.set(i, j, k,
-                  ret.get(i, j, k) +
-                      multiplier * eval_a[i] * eval_b[j] * eval_c[k]);
-    x += dx;
+                  ret.get(i, j, k) + w * eval_a[i] * eval_b[j] * eval_c[k]);
   }
   return ret;
 }

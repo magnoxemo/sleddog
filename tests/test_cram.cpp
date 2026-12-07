@@ -63,8 +63,9 @@ void test_chain(sleddog::CramOrder order) {
 
 void test_solver() {
   const Eigen::VectorXd n0 = Eigen::Vector3d(1, 0, 0);
-  sleddog::CramSolver solver({}, {chain_matrix(), chain_matrix()},
-                             {n0, 2.0 * n0});
+  sleddog::CramSolver solver(
+      {}, std::vector<Eigen::MatrixXd>{chain_matrix(), chain_matrix()},
+      {n0, 2.0 * n0});
   // 100 is not a multiple of 30: the last step must be shortened
   solver.solve_to_t(30.0, 100.0);
   check_near(solver.get_time(), 100.0, 1e-12, "solver time");

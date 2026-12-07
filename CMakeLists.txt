@@ -3,6 +3,9 @@ project(sleddog VERSION 0.0.1 LANGUAGES CXX)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+
+set(CMAKE_CXX_STANDARD 23)
+
 find_package(MPI REQUIRED COMPONENTS CXX)
 find_package(Eigen3 REQUIRED)
 find_package(LibMesh REQUIRED)
@@ -22,3 +25,4 @@ add_subdirectory(src)
 add_subdirectory(examples)
 enable_testing()
 add_subdirectory(tests)
+add_subdirectory(benchmark)
