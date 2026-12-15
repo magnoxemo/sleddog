@@ -38,3 +38,17 @@ jobs:
           ./tests/test_cram
           ./tests/test_functional_expand 
           ./tests/test_transmute_mat
+
+  docker-build:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --build-arg SLEDDOG_REF=${{ github.sha }} \
+            -t sleddog:ci .
