@@ -5,3 +5,4 @@ endfunction()
 
 
 add_benchmark(one_d_iron 1d_benchmark.cpp)
+add_benchmark(transient transient_fe.cpp)

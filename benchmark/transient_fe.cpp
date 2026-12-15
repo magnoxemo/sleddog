@@ -11,7 +11,7 @@
 #include "CramSolver.h"
 #include "ExpansionElem.h"
 
-constexpr double r0 = 2e-3,
+constexpr double r0 = 2e-3;
 constexpr double bar_length = 5.0;
 constexpr double dt = 10.0;
 constexpr unsigned int n_elements = 8;
