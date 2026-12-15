@@ -128,7 +128,7 @@ int main(int argc, char* argv[]) {
     // Fe56 has a bunch of other transmutation reactions as well but we will
     // ignore those for now. In other word I will have to edit the nuclide object.
 
-    chain_file.nuclides()["Fe56"].retain_reaction_types({"(n,gamma)", "(n,2n)"});
+    chain_file.nuclides()["Fe56"].retain_reaction_types({"(n,gamma)"});
 
     // chain file does not have A and Z data. so we have to do that manually.
     chain_file.set_atomic_number("Fe56", 26);
